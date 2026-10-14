@@ -191,8 +191,14 @@ export function useAdminConfig(): UseAdminConfigResult {
       await setCurrentKb(db, {
         version: snapshot.version,
         publishedAt: serverTimestamp(),
-        config: snapshot.config,
-        penyakit: snapshot.penyakit.map((p) => ({ ...p })),
+        config: {
+          ...snapshot.config,
+          skalaCfUser: snapshot.config.skalaCfUser.map((s) => ({ ...s })),
+        },
+        penyakit: snapshot.penyakit.map((p) => ({
+          ...p,
+          gejala: p.gejala.map((g) => ({ ...g })),
+        })),
         gejala: snapshot.gejala.map((g) => ({ ...g })),
         redFlag: snapshot.redFlag.map((r) => ({ ...r })),
         skalaCfUser: snapshot.skalaCfUser.map((s) => ({ ...s })),

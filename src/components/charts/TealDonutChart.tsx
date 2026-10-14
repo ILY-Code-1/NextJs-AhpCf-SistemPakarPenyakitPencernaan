@@ -37,7 +37,7 @@ export function TealDonutChart({ data, centerLabel, centerValue, height = 240 }:
             ))}
           </Pie>
           <Tooltip
-            formatter={(value: number) => [value, 'konsultasi']}
+            formatter={(value) => [Number(value ?? 0), 'konsultasi']}
             contentStyle={{ borderRadius: 8, borderColor: '#CBD5E1', fontSize: 12 }}
           />
         </PieChart>
