@@ -102,3 +102,28 @@ dari `kb/current` ketika admin sudah publish — perubahan direncanakan untuk St
 
 `DEFAULT_SKALA_CF` dari `core/constants.ts` dipakai sebagai fallback bila `kb/current` belum
 dipublikasikan atau tidak membawa `skalaCfUser`. Alur gejala tetap bisa ditampilkan untuk uji visual.
+
+## 2026-10-14 — Step 6: PDF via jsPDF + autotable (bukan @react-pdf/renderer)
+
+Plan §4 mengizinkan pengganti bila terbukti lebih ringkas. Dipertahankan `jspdf` + `jspdf-autotable`
+karena: (a) sudah terpasang dari Step 0; (b) 1 halaman A4 dengan tabel + bar sederhana lebih mudah
+digambar secara prosedural daripada layout komponen React PDF; (c) menghindari dependensi besar.
+
+## 2026-10-14 — Step 6: `useKonsultasiResult` menyimpan sekali
+
+Hook menyimpan dokumen `konsultasi` **sekali** per mount via `useRef` guard, bukan pada setiap
+re-render. StrictMode double-effect ditangani oleh ref. Jika save gagal, UI tetap tampil + PDF
+tetap dapat diunduh (`saveError` phase); hasil tidak akan dikirim ulang otomatis — pengguna harus
+klik "Konsultasi Ulang" untuk siklus baru.
+
+## 2026-10-14 — Step 6: Varian banner tanda bahaya
+
+`DangerBanner` punya dua varian: `compact` (digunakan untuk status `ok` / `tumpang_tindih` dengan
+hasil peringkat tampil) dan `prominent` (digunakan untuk status `belum_cukup` dengan tanda bahaya,
+atau dapat dipakai manual). Mengacu pada desain 5a vs 5d yang menunjukkan dua pendekatan visual.
+
+## 2026-10-14 — Step 6: ID laporan PDF
+
+Format `GAL-YYMMDD-XXXX`. `XXXX` diambil dari 4 huruf terakhir docId Firestore (uppercased,
+non-alfanumerik dibersihkan) bila save berhasil, atau dari `HHMM` waktu lokal bila save gagal
+atau belum selesai. Agar unduhan sebelum/sesudah save tetap bisa dilakukan.
