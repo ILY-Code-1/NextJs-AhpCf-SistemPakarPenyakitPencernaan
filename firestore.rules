@@ -1,0 +1,107 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // === HELPERS ===
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && adminDoc().aktif == true;
+    }
+
+    function isHasilItem(h) {
+      return h is map
+        && h.keys().hasOnly(['penyakitId', 'penyakitNama', 'persen'])
+        && h.penyakitId is string && h.penyakitId.size() > 0 && h.penyakitId.size() <= 60
+        && h.penyakitNama is string && h.penyakitNama.size() > 0 && h.penyakitNama.size() <= 80
+        && h.persen is number && h.persen >= 0 && h.persen <= 100;
+    }
+
+    function isValidKonsultasiCreate(d) {
+      return d.keys().hasOnly([
+          'waktu', 'umur', 'jenisKelamin', 'lamaKeluhanHari', 'kbVersion', 'cfMode',
+          'jawabanGejala', 'redFlagYa', 'adaRedFlag', 'hasil', 'status', 'diagnosisDokter'
+        ])
+        && d.keys().hasAll([
+          'waktu', 'umur', 'jenisKelamin', 'lamaKeluhanHari', 'kbVersion', 'cfMode',
+          'jawabanGejala', 'redFlagYa', 'adaRedFlag', 'hasil', 'status', 'diagnosisDokter'
+        ])
+        && d.waktu == request.time
+        && d.umur is int && d.umur >= 18 && d.umur <= 120
+        && d.jenisKelamin in ['L', 'P', 'T']
+        && (d.lamaKeluhanHari == null || (d.lamaKeluhanHari is int && d.lamaKeluhanHari >= 0 && d.lamaKeluhanHari <= 3650))
+        && d.kbVersion is int && d.kbVersion >= 1
+        && d.cfMode in ['A', 'B']
+        && d.jawabanGejala is map && d.jawabanGejala.size() <= 60
+        && d.redFlagYa is list && d.redFlagYa.size() <= 20
+        && d.adaRedFlag is bool
+        && d.hasil is list && d.hasil.size() <= 3
+        && (d.hasil.size() == 0 || isHasilItem(d.hasil[0]))
+        && (d.hasil.size() <= 1 || isHasilItem(d.hasil[1]))
+        && (d.hasil.size() <= 2 || isHasilItem(d.hasil[2]))
+        && d.status in ['ok', 'belum_cukup', 'tumpang_tindih']
+        && d.diagnosisDokter == null;
+    }
+
+    function updateOnlyDiagnosisDokter() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['diagnosisDokter'])
+        && (request.resource.data.diagnosisDokter == null
+          || (request.resource.data.diagnosisDokter is string && request.resource.data.diagnosisDokter.size() <= 1000));
+    }
+
+    // === kb/current — public read, admin write ===
+    match /kb/{docId} {
+      allow get: if docId == 'current' || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // === konsultasi — anon create (validated), admin read + narrow update ===
+    match /konsultasi/{id} {
+      allow get, list: if isAdmin();
+      allow create: if isValidKonsultasiCreate(request.resource.data);
+      allow update: if isAdmin() && updateOnlyDiagnosisDokter();
+      allow delete: if false;
+    }
+
+    // === admin-only collections ===
+    match /config/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /penyakit/{penyakitId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /gejala/{gejalaId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /red_flag/{redFlagId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /ahp/{penyakitId} {
+      allow read, write: if isAdmin();
+      match /pakar/{pakarId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // === admins — self-read, no self-write ===
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
