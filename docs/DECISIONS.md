@@ -230,3 +230,41 @@ tapi `config/app` dokumen induk tidak terupdate kecuali admin menekan Simpan. Ko
 pengguna akan melihat perubahan konfigurasi di hasil, tapi admin lain yang membuka halaman
 Konfigurasi berikutnya akan melihat nilai lama dari `config/app`. Dicatat sebagai keterbatasan
 yang bisa diperketat di v1.1 jika perlu.
+
+## 2026-10-14 — Step 10: Agregasi di fungsi murni (file terpisah) + tes
+
+`src/features/admin/laporan/aggregate.ts` berisi 7 fungsi murni (`computeKpis`, `rasioJenisKelamin`,
+`kelompokUmur`, `distribusiPenyakitTeratas`, `trenPerMinggu`, `penyakitTerbanyak`, `rataRataUmur`).
+Semuanya menerima `readonly AggregateInput[]` dan mengembalikan data siap-render. Dites di
+`aggregate.test.ts` dengan sampel data in-memory, tanpa Firestore.
+
+## 2026-10-14 — Step 10: Batas 500 dokumen untuk agregat
+
+`useKonsultasiAggregates` memuat maksimum 500 dokumen konsultasi terbaru (urut `waktu desc`).
+Angka diambil dari asumsi tugas akhir — total konsultasi tidak akan mencapai ribuan dalam
+window pengujian. Jika kelak melebihi, pertimbangkan agregat sisi server (Cloud Functions)
+di v1.1.
+
+## 2026-10-14 — Step 10: CSV dengan BOM UTF-8
+
+`toCsv` memulai string dengan BOM agar Excel membuka file Indonesia dengan benar (diakritik,
+koma desimal). Pemisah kolom = koma, pembungkus = double-quote, newline = CRLF. Nilai dengan
+koma/newline/kuotip di-escape mengikuti RFC 4180.
+
+## 2026-10-14 — Step 10: Chart library pakai recharts (sudah di Step 0)
+
+Chart dibungkus di `src/components/charts/{TealVerticalBar,TealLineChart,TealDonutChart,
+HorizontalBarList}.tsx`. Warna hardcoded (`#0F766E`, `#5EEAD4`, `#CBD5E1`) karena recharts
+tidak membaca Tailwind token di CSS. `HorizontalBarList` dibuat sebagai komponen Tailwind
+murni tanpa recharts karena hanya butuh bar statis.
+
+## 2026-10-14 — Step 10: Firestore Timestamp → Date helper umum
+
+Util `toDate(value)` ditambahkan di `src/lib/format.ts`. Mendukung Date, Firestore Timestamp
+(`toDate()`), number (epoch), dan string ISO. Dipakai di dashboard, riwayat, dan agregat.
+
+## 2026-10-14 — Step 10: Paginasi riwayat berbasis kursor + "Muat 20 lagi"
+
+Alih-alih paginator numerik, dipakai pola progresif: tombol "Muat 20 lagi" menambah 20
+dokumen ke list yang sudah tampil. Alasan: Firestore query cursor hanya mendukung
+forward paging murah (tanpa count total). Jumlah tampilan ditampilkan di kaki tabel.

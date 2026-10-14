@@ -43,6 +43,24 @@ export function labelForSkala(skala: readonly SkalaCfItem[], nilai: number): str
   return found ? found.label : `${nilai}`;
 }
 
+export function toDate(value: unknown): Date {
+  if (value instanceof Date) return value;
+  if (
+    value &&
+    typeof value === 'object' &&
+    'toDate' in value &&
+    typeof (value as { toDate: unknown }).toDate === 'function'
+  ) {
+    return (value as { toDate(): Date }).toDate();
+  }
+  if (typeof value === 'number') return new Date(value);
+  if (typeof value === 'string') {
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+  return new Date(0);
+}
+
 export function buildReportId(waktu: Date, suffix?: string): string {
   const yy = String(waktu.getFullYear()).slice(2);
   const mm = String(waktu.getMonth() + 1).padStart(2, '0');
