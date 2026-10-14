@@ -77,3 +77,28 @@ Halaman verifikasi visual untuk semua komponen primitif ditempatkan di route pub
 `/dev/kitchen-sink` (bukan `_dev` yang di-skip oleh App Router). Static export akan ikut
 men-prerender; tidak dilink dari landing. Akan dipertahankan sebagai alat regression visual
 sampai rilis; penghapusan dapat dipertimbangkan di Step 11.
+
+## 2026-10-14 — Step 5: Toggle emulator di `lib/firebase/client.ts`
+
+Tambah `NEXT_PUBLIC_USE_FIREBASE_EMULATOR` di `.env.example`. Saat `true`, client memakai konfigurasi
+dummy (`demo-key`, `demo.local`, projectId `demo-gal-local`) dan menyambung ke emulator Firestore
+`127.0.0.1:8080` + Auth `127.0.0.1:9099`. Memudahkan dev lokal tanpa project Firebase live. Flag
+dicek saat init agar `connectFirestoreEmulator` tidak dipanggil dua kali.
+
+## 2026-10-14 — Step 5: Route group `(publik)` dan `_dev` dibiarkan
+
+Mengikuti plan §5, landing & alur konsultasi masuk ke `src/app/(publik)/...`. Route group tidak
+muncul di URL. `src/app/dev/kitchen-sink/` tetap di root `/dev` (bukan di dalam group) karena bukan
+UI publik; nama folder berawalan `_` tidak dipakai agar tetap dapat diakses untuk verifikasi visual.
+
+## 2026-10-14 — Step 5: Placeholder penyakit di landing
+
+Section "Kenali Penyakit Pencernaan" di landing memakai 4 kartu placeholder "Penyakit A/B/C/D"
+dengan deskripsi dari `design/index.html`. Nama generik ini bukan domain medis; sesuai aturan plan
+§1.8 ("Jangan menanam nama penyakit di kode") kartu akan diganti dengan daftar penyakit terpublikasi
+dari `kb/current` ketika admin sudah publish — perubahan direncanakan untuk Step 6 atau 9.
+
+## 2026-10-14 — Step 5: Fallback skala CF di halaman gejala
+
+`DEFAULT_SKALA_CF` dari `core/constants.ts` dipakai sebagai fallback bila `kb/current` belum
+dipublikasikan atau tidak membawa `skalaCfUser`. Alur gejala tetap bisa ditampilkan untuk uji visual.
