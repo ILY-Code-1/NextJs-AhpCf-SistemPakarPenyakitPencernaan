@@ -132,7 +132,7 @@ export function useAdminConfig(): UseAdminConfigResult {
     } finally {
       setSaving(false);
     }
-  }, [admin?.email, form, kbVersion]);
+  }, [admin, form, kbVersion]);
 
   const publish = useCallback(async (): Promise<SnapshotOutput> => {
     setPublishing(true);

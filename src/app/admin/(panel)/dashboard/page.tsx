@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
-import { formatDateTime, formatJenisKelamin, formatUmur, toDate } from '@/lib/format';
+import { formatDateTime, formatJenisKelamin, formatUmur } from '@/lib/format';
 import { useKonsultasiAggregates } from '@/features/admin/laporan/hooks/useKonsultasiAggregates';
 
 const WEEKDAY = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;

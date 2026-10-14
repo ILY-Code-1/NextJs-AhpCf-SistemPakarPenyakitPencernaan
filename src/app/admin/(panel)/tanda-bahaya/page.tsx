@@ -61,7 +61,7 @@ export default function AdminTandaBahayaPage() {
         <p className="text-caption text-text-muted">Memuat daftar tanda bahaya…</p>
       ) : admin.items.length === 0 ? (
         <p className="rounded-card border border-dashed border-border bg-surface p-6 text-center text-caption text-text-muted">
-          Belum ada tanda bahaya. Klik "Tambah tanda bahaya" untuk mulai mengisi.
+          Belum ada tanda bahaya. Klik &quot;Tambah tanda bahaya&quot; untuk mulai mengisi.
         </p>
       ) : (
         <Table>

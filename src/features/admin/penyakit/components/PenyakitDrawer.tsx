@@ -15,7 +15,7 @@ export interface PenyakitDrawerProps {
   readonly onSubmit: (fields: PenyakitFormFields) => Promise<void>;
 }
 
-interface FormState extends PenyakitFormFields {}
+type FormState = PenyakitFormFields;
 
 const EMPTY: FormState = { nama: '', deskripsi: '', saran: '', catatanHasil: null };
 
@@ -36,6 +36,7 @@ export function PenyakitDrawer({ open, onClose, target, onSubmit }: PenyakitDraw
 
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(toFormState(target));
     setErrors({});
   }, [open, target]);

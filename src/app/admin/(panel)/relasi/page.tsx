@@ -25,6 +25,7 @@ export default function AdminRelasiPage() {
 
   useEffect(() => {
     if (!penyakit) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelected({});
       return;
     }

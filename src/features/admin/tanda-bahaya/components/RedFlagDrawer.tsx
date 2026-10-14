@@ -30,6 +30,7 @@ export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawer
 
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(toFormState(target));
     setErrors({});
   }, [open, target]);

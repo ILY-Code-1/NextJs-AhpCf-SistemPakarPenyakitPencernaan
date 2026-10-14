@@ -63,7 +63,7 @@ export default function AdminPenyakitPage() {
         <p className="text-caption text-text-muted">Memuat daftar penyakit…</p>
       ) : admin.items.length === 0 ? (
         <p className="rounded-card border border-dashed border-border bg-surface p-6 text-center text-caption text-text-muted">
-          Belum ada penyakit. Klik "Tambah penyakit" untuk mulai mengisi.
+          Belum ada penyakit. Klik &quot;Tambah penyakit&quot; untuk mulai mengisi.
         </p>
       ) : (
         <Table>

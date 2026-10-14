@@ -18,7 +18,6 @@ import {
 import { getDb } from '@/lib/firebase/client';
 import {
   DEFAULT_PAKAR_ID,
-  getAhpDoc,
   getAhpPakarDoc,
   setAhpDoc,
   setAhpPakarDoc,
@@ -97,6 +96,7 @@ export function useAdminAhp({ penyakitId, pakarNama = 'Dokter Utama' }: UseAdmin
 
   useEffect(() => {
     if (!penyakitId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPenyakit(null);
       setGejalaIds([]);
       setPairs({});
@@ -159,7 +159,7 @@ export function useAdminAhp({ penyakitId, pakarNama = 'Dokter Utama' }: UseAdmin
     } finally {
       setSaving(false);
     }
-  }, [computed?.cr, pairs, pakarNama, penyakitId]);
+  }, [computed, pairs, pakarNama, penyakitId]);
 
   const savePublish = useCallback(async () => {
     if (!penyakitId || !penyakit || !computed) return;

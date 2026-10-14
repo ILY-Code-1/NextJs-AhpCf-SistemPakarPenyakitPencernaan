@@ -41,6 +41,7 @@ export function useAdminRelasi(): AdminRelasiState {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void reload();
   }, [reload]);
 

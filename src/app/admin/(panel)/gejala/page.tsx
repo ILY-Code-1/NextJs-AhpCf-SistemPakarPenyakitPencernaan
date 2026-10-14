@@ -63,7 +63,7 @@ export default function AdminGejalaPage() {
         <p className="text-caption text-text-muted">Memuat daftar gejala…</p>
       ) : admin.items.length === 0 ? (
         <p className="rounded-card border border-dashed border-border bg-surface p-6 text-center text-caption text-text-muted">
-          Belum ada gejala. Klik "Tambah gejala" untuk mulai mengisi.
+          Belum ada gejala. Klik &quot;Tambah gejala&quot; untuk mulai mengisi.
         </p>
       ) : (
         <Table>

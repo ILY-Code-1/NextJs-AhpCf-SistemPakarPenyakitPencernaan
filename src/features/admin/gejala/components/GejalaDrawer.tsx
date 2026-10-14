@@ -34,6 +34,7 @@ export function GejalaDrawer({ open, onClose, target, onSubmit }: GejalaDrawerPr
 
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(toFormState(target));
     setErrors({});
   }, [open, target]);

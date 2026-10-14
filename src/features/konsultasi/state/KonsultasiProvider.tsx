@@ -87,6 +87,7 @@ export function KonsultasiProvider({ children }: { children: ReactNode }) {
     if (didHydrate.current) return;
     didHydrate.current = true;
     const stored = readFromStorage();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setState(stored);
     setHydrated(true);
   }, []);

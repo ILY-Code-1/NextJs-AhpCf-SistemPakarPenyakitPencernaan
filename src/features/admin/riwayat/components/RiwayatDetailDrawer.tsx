@@ -83,7 +83,7 @@ export function RiwayatDetailDrawer({ open, onClose, target, gejalaNameLookup }:
         <section className="flex flex-col gap-2">
           <h3 className="text-caption-strong text-primary-900">Jawaban per gejala</h3>
           {entries.length === 0 ? (
-            <p className="text-caption text-text-muted">Tidak ada jawaban selain "Tidak".</p>
+            <p className="text-caption text-text-muted">Tidak ada jawaban selain &quot;Tidak&quot;.</p>
           ) : (
             <ul className="flex flex-col gap-1 text-caption">
               {entries.map(([id, v]) => (

@@ -61,6 +61,7 @@ export function useKonsultasiResult(): UseKonsultasiResult {
     if (!hydrated || kb.status !== 'ready' || !kb.kb || !result) return;
     if (state.umur === null || !state.jenisKelamin) return;
     didSave.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSaving(true);
     (async () => {
       try {
