@@ -192,3 +192,41 @@ tombol menyertakan "N kali lebih penting" supaya pembaca layar paham arah domina
 `findWorstPair` dari core dipakai untuk menyoroti baris paling tidak konsisten di UI dan sel
 di matriks lengkap. Residu = |ln(a_ij) − ln(w_i/w_j)|. Dipilih karena simetris terhadap
 pembalikan nilai dan tidak bias terhadap skala.
+
+## 2026-10-14 — Step 9: Publikasi KB atomis cukup 2 tulisan
+
+Alur publikasi: `buildSnapshot` (pure, core) → `setCurrentKb(kb/current)` → `patchAppConfig
+({kbVersion+1})`. Tanpa transaksi karena static export tidak punya Cloud Functions. Konsekuensi:
+jika write kedua gagal setelah write pertama, pengguna sudah melihat KB versi baru tapi
+`config.kbVersion` masih versi lama; admin menekan Publikasikan lagi akan menaikkan versi ke
+nilai yang benar (idempoten dengan sedikit skip nomor). Risiko rendah untuk tugas akhir.
+
+## 2026-10-14 — Step 9: `publishedAt` pakai `serverTimestamp()` di write, bukan di snapshot
+
+`buildSnapshot` menerima `publishedAt: Date | number` sehingga menerima `Date.now()`. Namun saat
+menulis ke `kb/current`, publishedAt diganti dengan `serverTimestamp()` agar waktu konsisten
+antar klien. Konsekuensi: dua field waktu bisa sedikit berbeda jika admin & server tidak sinkron,
+tapi UI publik hanya memakai versi dari server-side timestamp.
+
+## 2026-10-14 — Step 9: Konfigurasi memakai Form inline state
+
+Mengikuti pola Step 7: `useAdminConfig` menyimpan `form: ConfigFormState` dan mengekspos
+`update(key, value)` + `updateSkala(index, patch)` untuk edit granular. Default fallback dari
+`core/constants.ts` saat dokumen `config/app` belum ada. Pertama kali Simpan konfigurasi akan
+membuat dokumen.
+
+## 2026-10-14 — Step 9: Default teks disclaimer & tanda bahaya di hook
+
+Teks disclaimer & tanda bahaya default disediakan di `useAdminConfig.DEFAULT_FORM`. Admin
+pertama kali membuka halaman akan melihat teks default yang bisa ia ubah sebelum menekan
+Simpan. Sesuai plan: teks final akan ditulis dokter dan dapat diubah dari konfigurasi.
+
+## 2026-10-14 — Step 9: Tombol Publikasikan tidak memerlukan Save konfigurasi dulu
+
+Publikasikan membaca ulang `config/app` → NO. Faktanya: `publish` memakai `form` state di memori
+(sudah termasuk perubahan belum tersimpan). Keputusan: jika admin mengubah form tapi tidak
+Simpan, Publikasikan tetap memakai nilai form yang di-edit (ditulis ke `kb/current.config`),
+tapi `config/app` dokumen induk tidak terupdate kecuali admin menekan Simpan. Konsekuensi:
+pengguna akan melihat perubahan konfigurasi di hasil, tapi admin lain yang membuka halaman
+Konfigurasi berikutnya akan melihat nilai lama dari `config/app`. Dicatat sebagai keterbatasan
+yang bisa diperketat di v1.1 jika perlu.
