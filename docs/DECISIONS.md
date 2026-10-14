@@ -159,3 +159,36 @@ untuk form lain yang mungkin lebih kompleks (Step 8 Matriks AHP).
 Saat `AdminAuthStatus` berakhir di `notAdmin` atau `inactive` (user terautentikasi tapi tidak
 di dokumen `admins/{uid}` atau tidak aktif), halaman login menampilkan tombol tambahan untuk
 `signOut()` dan membersihkan sesi Firebase Auth sebelum coba login akun lain.
+
+## 2026-10-14 — Step 8: Invalidate `ahpStatus=kedaluwarsa` di hook `useAdminRelasi`
+
+Deteksi perubahan dilakukan dengan membandingkan Set `gejalaId` sebelum vs sesudah. Bila berbeda,
+patch `penyakit` menulis `ahpStatus: 'kedaluwarsa'` **dan** reset semua `bobotAhp` ke 0 (karena
+nilai lama tak lagi berpadanan dengan kombinasi gejala baru). Bila tidak berubah, patch tetap
+dikirim tanpa `ahpStatus` sehingga status terakhir dipertahankan.
+
+## 2026-10-14 — Step 8: Default pasangan AHP = 1 (sama penting)
+
+Semua pasangan di-inisialisasi ke 1. Pengguna cukup mengubah pasangan yang tidak sama penting.
+Konsekuensi: dengan nilai 1 di semua pasangan, hasil CR = 0 dan "Konsisten" muncul sebagai
+baseline — ini perilaku matematis yang benar, bukan bug.
+
+## 2026-10-14 — Step 8: `savePublish` menulis 3 dokumen berurutan
+
+`ahp/{penyakitId}/pakar/utama` (pakar doc dengan `draft:false`) → `ahp/{penyakitId}` (bobot &
+konsistensi final) → `penyakit/{penyakitId}` (gejala[].bobotAhp + ahpStatus='konsisten').
+Tanpa transaksi karena static export tidak punya Cloud Functions dan ketiganya tunduk Rules
+admin yang sama. Jika salah satu gagal di tengah, admin tinggal menekan Publikasikan lagi;
+operasi idempoten.
+
+## 2026-10-14 — Step 8: Scale UI 17-posisi dengan `aria-radiogroup`
+
+`SaatyScaleRow` merender satu baris role=radiogroup berisi 17 tombol role=radio (9..1..9).
+Nilai dipetakan: posisi kiri → integer (2..9), tengah → 1, kanan → 1/n. `aria-label` tiap
+tombol menyertakan "N kali lebih penting" supaya pembaca layar paham arah dominansi.
+
+## 2026-10-14 — Step 8: Penanda worst pair pakai log-residu
+
+`findWorstPair` dari core dipakai untuk menyoroti baris paling tidak konsisten di UI dan sel
+di matriks lengkap. Residu = |ln(a_ij) − ln(w_i/w_j)|. Dipilih karena simetris terhadap
+pembalikan nilai dan tidak bias terhadap skala.
