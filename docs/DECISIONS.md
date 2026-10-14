@@ -50,3 +50,30 @@ di `src/app/layout.tsx` sekaligus pembaruan `globals.css` dengan `@theme`.
 `src/app/{layout.tsx, page.tsx, globals.css, favicon.ico}` dan `public/*.svg` dibiarkan apa adanya.
 Akan diganti massal di Step 4 (token desain + landing). Aturan plan §1.7 melarang merapikan file
 di luar step.
+
+## 2026-10-14 — Step 4: tambah `lucide-react`
+
+Plan §9 secara eksplisit menyebut "Ikon — garis, stroke 1,75, ukuran 20 atau 24 px (lucide-react)"
+namun paket ini belum terpasang di Step 0. Dipasang `lucide-react@^1.57.0` (versi stabil terbaru
+saat Step 4) sebagai dependensi kecil UI. Dipakai di `Banner`, `Button`, `Stepper`, `Table`, dan
+kitchen-sink.
+
+## 2026-10-14 — Step 4: Font Plus Jakarta Sans via `next/font/google`
+
+Dimuat via `Plus_Jakarta_Sans` (weights 400 & 600, subset latin, variable `--font-plus-jakarta`,
+`display: swap`). Dipeta ke `--font-sans` di `@theme` globals.css sehingga utilitas Tailwind
+`font-sans` memakai Plus Jakarta Sans tanpa impor terpisah.
+
+## 2026-10-14 — Step 4: `src/app/page.tsx` dari template dibiarkan
+
+Template Vercel `page.tsx` dibiarkan apa adanya karena landing adalah scope Step 5. Beberapa
+utilitas warna template (`bg-foreground`, `text-background`) tidak akan dihasilkan Tailwind v4
+dengan token baru — tampilan sementara akan terlihat berbeda, tapi build tidak gagal. File
+`public/{file,globe,next,vercel,window}.svg` juga dibiarkan dan akan dihapus di Step 5.
+
+## 2026-10-14 — Step 4: Kitchen-sink di `/dev/kitchen-sink`
+
+Halaman verifikasi visual untuk semua komponen primitif ditempatkan di route publik
+`/dev/kitchen-sink` (bukan `_dev` yang di-skip oleh App Router). Static export akan ikut
+men-prerender; tidak dilink dari landing. Akan dipertahankan sebagai alat regression visual
+sampai rilis; penghapusan dapat dipertimbangkan di Step 11.
