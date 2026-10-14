@@ -1,4 +1,5 @@
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -36,6 +37,15 @@ export async function upsertRedFlag(db: Firestore, id: string, data: RedFlag): P
     throw new Error(`Payload tanda bahaya tidak valid: ${parsed.error.message}`);
   }
   await setDoc(doc(db, COLLECTION, id), parsed.data);
+}
+
+export async function createRedFlag(db: Firestore, data: RedFlag): Promise<string> {
+  const parsed = redFlagSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(`Payload tanda bahaya tidak valid: ${parsed.error.message}`);
+  }
+  const ref = await addDoc(collection(db, COLLECTION), parsed.data);
+  return ref.id;
 }
 
 export async function setRedFlagAktif(db: Firestore, id: string, aktif: boolean): Promise<void> {

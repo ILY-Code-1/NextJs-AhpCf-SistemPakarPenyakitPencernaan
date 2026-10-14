@@ -1,4 +1,5 @@
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -36,6 +37,23 @@ export async function upsertPenyakit(db: Firestore, id: string, data: Penyakit):
     throw new Error(`Payload penyakit tidak valid: ${parsed.error.message}`);
   }
   await setDoc(doc(db, COLLECTION, id), parsed.data);
+}
+
+export async function createPenyakit(db: Firestore, data: Penyakit): Promise<string> {
+  const parsed = penyakitSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(`Payload penyakit tidak valid: ${parsed.error.message}`);
+  }
+  const ref = await addDoc(collection(db, COLLECTION), parsed.data);
+  return ref.id;
+}
+
+export async function patchPenyakit(
+  db: Firestore,
+  id: string,
+  patch: Partial<Penyakit>,
+): Promise<void> {
+  await updateDoc(doc(db, COLLECTION, id), patch);
 }
 
 export async function setPenyakitAktif(db: Firestore, id: string, aktif: boolean): Promise<void> {

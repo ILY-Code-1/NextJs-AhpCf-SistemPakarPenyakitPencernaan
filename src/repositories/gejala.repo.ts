@@ -1,4 +1,5 @@
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -36,6 +37,15 @@ export async function upsertGejala(db: Firestore, id: string, data: Gejala): Pro
     throw new Error(`Payload gejala tidak valid: ${parsed.error.message}`);
   }
   await setDoc(doc(db, COLLECTION, id), parsed.data);
+}
+
+export async function createGejala(db: Firestore, data: Gejala): Promise<string> {
+  const parsed = gejalaSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(`Payload gejala tidak valid: ${parsed.error.message}`);
+  }
+  const ref = await addDoc(collection(db, COLLECTION), parsed.data);
+  return ref.id;
 }
 
 export async function setGejalaAktif(db: Firestore, id: string, aktif: boolean): Promise<void> {

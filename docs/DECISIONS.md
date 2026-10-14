@@ -127,3 +127,35 @@ atau dapat dipakai manual). Mengacu pada desain 5a vs 5d yang menunjukkan dua pe
 Format `GAL-YYMMDD-XXXX`. `XXXX` diambil dari 4 huruf terakhir docId Firestore (uppercased,
 non-alfanumerik dibersihkan) bila save berhasil, atau dari `HHMM` waktu lokal bila save gagal
 atau belum selesai. Agar unduhan sebelum/sesudah save tetap bisa dilakukan.
+
+## 2026-10-14 — Step 7: "Hapus keras" dipetakan ke toggle aktif/nonaktif
+
+Plan §12 Step 7 melarang hard delete. Ikon trash di desain 09a diimplementasikan sebagai
+"Nonaktifkan" (PowerOff) dengan konfirmasi, yang memanggil `setAktif(id, false)`. Entitas tidak
+dihapus dari Firestore; tetap tersimpan tapi disaring saat build-snapshot (Step 2).
+
+## 2026-10-14 — Step 7: Route group `(panel)` dan dua layout `/admin/*`
+
+- `src/app/admin/layout.tsx` membungkus seluruh `/admin/*` dengan `AdminAuthProvider` sehingga
+  login juga memiliki akses ke `signIn` dan status auth.
+- `src/app/admin/(panel)/layout.tsx` membungkus hanya halaman admin internal dengan `AdminGuard`
+  + `AdminShell` (sidebar + topbar). Login tidak masuk group ini jadi tidak dibungkus shell.
+
+## 2026-10-14 — Step 7: Peran admin tunggal
+
+Sesuai jawaban Anda sebelum Step 0, hanya ada satu peran admin. Topbar menampilkan nama admin
+(dari `admins/{uid}.nama`) + label statis "Pakar". Jika di kemudian hari butuh multi-role,
+tambahkan `peran` di schema admin dan terima di `AdminTopbar`.
+
+## 2026-10-14 — Step 7: Form admin pakai `useState` + validasi manual
+
+Awalnya direncanakan `react-hook-form` + zod. Diubah ke `useState` manual karena: (a) form admin
+kecil (3–4 field), (b) validasi inline cukup; (c) menghindari ketergantungan sintaks RHF di
+tiga drawer yang serupa. Dependensi `react-hook-form` + `@hookform/resolvers` tetap terpasang
+untuk form lain yang mungkin lebih kompleks (Step 8 Matriks AHP).
+
+## 2026-10-14 — Step 7: Tombol "Keluar dari akun ini" di login
+
+Saat `AdminAuthStatus` berakhir di `notAdmin` atau `inactive` (user terautentikasi tapi tidak
+di dokumen `admins/{uid}` atau tidak aktif), halaman login menampilkan tombol tambahan untuk
+`signOut()` dan membersihkan sesi Firebase Auth sebelum coba login akun lain.
