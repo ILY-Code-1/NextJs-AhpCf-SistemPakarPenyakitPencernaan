@@ -46,6 +46,12 @@ export function RiwayatDetailDrawer({ open, onClose, target, gejalaNameLookup }:
               {formatJenisKelamin(target.jenisKelamin)}
             </dd>
           </div>
+          <div>
+            <dt className="text-caption text-text-muted">Lama keluhan</dt>
+            <dd className="text-body-strong text-primary-900">
+              {target.lamaKeluhanHari !== null ? `${target.lamaKeluhanHari} hari` : '—'}
+            </dd>
+          </div>
           <div className="col-span-2">
             <dt className="text-caption text-text-muted">Tanda bahaya</dt>
             <dd className={target.adaRedFlag ? 'text-body-strong text-danger' : 'text-body-strong text-primary-900'}>

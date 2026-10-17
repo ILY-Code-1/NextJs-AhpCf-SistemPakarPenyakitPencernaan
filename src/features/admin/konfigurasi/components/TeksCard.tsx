@@ -8,11 +8,15 @@ import { Toggle } from '@/components/ui/Toggle';
 export interface TeksCardProps {
   readonly teksDisclaimer: string;
   readonly teksTandaBahaya: string;
+  readonly teksPeringatanUmur: string;
+  readonly teksPeringatanLama: string;
   readonly tanyaLamaKeluhan: boolean;
   readonly batasLamaKeluhanHari: number | null;
   readonly onChange: (patch: Partial<{
     teksDisclaimer: string;
     teksTandaBahaya: string;
+    teksPeringatanUmur: string;
+    teksPeringatanLama: string;
     tanyaLamaKeluhan: boolean;
     batasLamaKeluhanHari: number | null;
   }>) => void;
@@ -27,6 +31,8 @@ function toIntOrNull(value: string, fallback: number | null): number | null {
 export function TeksCard({
   teksDisclaimer,
   teksTandaBahaya,
+  teksPeringatanUmur,
+  teksPeringatanLama,
   tanyaLamaKeluhan,
   batasLamaKeluhanHari,
   onChange,
@@ -52,6 +58,20 @@ export function TeksCard({
           onChange={(e) => onChange({ teksTandaBahaya: e.currentTarget.value })}
           helper="Muncul di banner halaman hasil bila pengguna menjawab Ya pada tanda bahaya."
         />
+        <Textarea
+          label="Teks peringatan umur"
+          rows={3}
+          value={teksPeringatanUmur}
+          onChange={(e) => onChange({ teksPeringatanUmur: e.currentTarget.value })}
+          helper="Muncul di halaman hasil + PDF saat umur pengguna ≥ ambang 'Umur waspada' di atas."
+        />
+        <Textarea
+          label="Teks peringatan lama keluhan"
+          rows={3}
+          value={teksPeringatanLama}
+          onChange={(e) => onChange({ teksPeringatanLama: e.currentTarget.value })}
+          helper="Muncul di halaman hasil + PDF saat lama keluhan pengguna ≥ ambang 'Batas lama keluhan'."
+        />
         <div className="flex items-center justify-between gap-3 rounded-control border border-border p-3">
           <div className="flex flex-col gap-0.5">
             <span className="text-caption-strong text-primary-900">
@@ -76,7 +96,7 @@ export function TeksCard({
             onChange={(e) =>
               onChange({ batasLamaKeluhanHari: toIntOrNull(e.currentTarget.value, batasLamaKeluhanHari) })
             }
-            helper="Kosongkan untuk tanpa batas. Jawaban melebihi batas akan diberi warna peringatan."
+            helper="Jawaban melebihi atau sama dengan nilai ini akan memunculkan peringatan di hasil."
           />
         ) : null}
       </div>

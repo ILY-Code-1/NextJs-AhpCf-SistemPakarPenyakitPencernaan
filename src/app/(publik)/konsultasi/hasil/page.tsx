@@ -30,13 +30,26 @@ export default function HasilPage() {
       waktu: r.waktu,
       umur: r.state.umur,
       jenisKelamin: r.state.jenisKelamin,
+      lamaKeluhanHari: r.state.lamaKeluhanHari,
       jawabanGejala: r.state.jawabanGejala,
       redFlagYa: r.state.redFlagYa,
       result: r.result,
+      peringatan: r.peringatan,
       kb: r.kb,
       docId: r.docId,
     });
-  }, [r.kb, r.result, r.waktu, r.state.umur, r.state.jenisKelamin, r.state.jawabanGejala, r.state.redFlagYa, r.docId]);
+  }, [
+    r.kb,
+    r.result,
+    r.waktu,
+    r.state.umur,
+    r.state.jenisKelamin,
+    r.state.lamaKeluhanHari,
+    r.state.jawabanGejala,
+    r.state.redFlagYa,
+    r.peringatan,
+    r.docId,
+  ]);
 
   function onKonsultasiUlang() {
     reset();

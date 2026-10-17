@@ -1,4 +1,5 @@
 import type { EvaluateResult, EvaluateStatus } from '@/core/cf/evaluate';
+import type { PeringatanResult } from '@/core/cf/warnings';
 import {
   buildReportId,
   formatDateTime,
@@ -15,6 +16,7 @@ export interface ReportHasilItem {
   readonly penyakitNama: string;
   readonly persen: number;
   readonly deskripsi: string;
+  readonly catatanHasil: string | null;
   readonly saranLines: readonly string[];
 }
 
@@ -22,6 +24,7 @@ export interface ReportRedFlagItem {
   readonly id: string;
   readonly nama: string;
   readonly pertanyaanAwam: string;
+  readonly kelompok: string | null;
 }
 
 export interface ReportGejalaItem {
@@ -39,10 +42,13 @@ export interface ReportModel {
   readonly umurLabel: string;
   readonly jenisKelamin: JenisKelamin;
   readonly jenisKelaminLabel: string;
+  readonly lamaKeluhanHari: number | null;
   readonly status: EvaluateStatus;
   readonly hasil: readonly ReportHasilItem[];
   readonly redFlagYa: readonly ReportRedFlagItem[];
   readonly adaRedFlag: boolean;
+  readonly peringatanUmurText: string | null;
+  readonly peringatanLamaText: string | null;
   readonly jawabanTerisi: readonly ReportGejalaItem[];
   readonly gejalaTidakTerjawab: number;
   readonly teksDisclaimer: string;
@@ -52,9 +58,11 @@ export interface BuildReportModelInput {
   readonly waktu: Date;
   readonly umur: number;
   readonly jenisKelamin: JenisKelamin;
+  readonly lamaKeluhanHari: number | null;
   readonly jawabanGejala: Readonly<Record<string, number>>;
   readonly redFlagYa: readonly string[];
   readonly result: EvaluateResult;
+  readonly peringatan: PeringatanResult;
   readonly kb: Kb;
   readonly docId?: string | null;
 }
@@ -71,7 +79,18 @@ function findPenyakit(kb: Kb, id: string): PublishedPenyakit | undefined {
 }
 
 export function buildReportModel(input: BuildReportModelInput): ReportModel {
-  const { waktu, umur, jenisKelamin, jawabanGejala, redFlagYa, result, kb, docId } = input;
+  const {
+    waktu,
+    umur,
+    jenisKelamin,
+    lamaKeluhanHari,
+    jawabanGejala,
+    redFlagYa,
+    result,
+    peringatan,
+    kb,
+    docId,
+  } = input;
   const skala = kb.config.skalaCfUser;
 
   const hasil: ReportHasilItem[] = result.hasil.map((h, idx) => {
@@ -82,6 +101,7 @@ export function buildReportModel(input: BuildReportModelInput): ReportModel {
       penyakitNama: h.penyakitNama,
       persen: h.persen,
       deskripsi: penyakit?.deskripsi ?? '',
+      catatanHasil: penyakit?.catatanHasil ?? null,
       saranLines: splitSaran(penyakit?.saran ?? ''),
     };
   });
@@ -90,7 +110,12 @@ export function buildReportModel(input: BuildReportModelInput): ReportModel {
   const redFlagYaItems: ReportRedFlagItem[] = redFlagYa
     .map((id) => redFlagLookup.get(id))
     .filter((rf): rf is NonNullable<typeof rf> => Boolean(rf))
-    .map((rf) => ({ id: rf.id, nama: rf.nama, pertanyaanAwam: rf.pertanyaanAwam }));
+    .map((rf) => ({
+      id: rf.id,
+      nama: rf.nama,
+      pertanyaanAwam: rf.pertanyaanAwam,
+      kelompok: rf.kelompok,
+    }));
 
   const gejalaLookup = new Map(kb.gejala.map((g) => [g.id, g]));
   const jawabanTerisi: ReportGejalaItem[] = Object.entries(jawabanGejala)
@@ -114,10 +139,13 @@ export function buildReportModel(input: BuildReportModelInput): ReportModel {
     umurLabel: formatUmur(umur),
     jenisKelamin,
     jenisKelaminLabel: formatJenisKelamin(jenisKelamin),
+    lamaKeluhanHari,
     status: result.status,
     hasil,
     redFlagYa: redFlagYaItems,
     adaRedFlag: redFlagYa.length > 0,
+    peringatanUmurText: peringatan.umurWaspada ? kb.config.teksPeringatanUmur : null,
+    peringatanLamaText: peringatan.lamaKeluhan ? kb.config.teksPeringatanLama : null,
     jawabanTerisi,
     gejalaTidakTerjawab: Math.max(0, kb.gejala.length - jawabanTerisi.length),
     teksDisclaimer: kb.config.teksDisclaimer,

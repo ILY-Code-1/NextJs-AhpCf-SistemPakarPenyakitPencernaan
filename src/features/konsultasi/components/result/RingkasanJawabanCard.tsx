@@ -7,6 +7,7 @@ import type { JenisKelamin } from '@/schemas/shared';
 export interface RingkasanJawabanCardProps {
   readonly umur: number;
   readonly jenisKelamin: JenisKelamin;
+  readonly lamaKeluhanHari: number | null;
   readonly redFlagYaCount: number;
   readonly gejalaDirasakan: number;
   readonly gejalaTotal: number;
@@ -15,6 +16,7 @@ export interface RingkasanJawabanCardProps {
 export function RingkasanJawabanCard({
   umur,
   jenisKelamin,
+  lamaKeluhanHari,
   redFlagYaCount,
   gejalaDirasakan,
   gejalaTotal,
@@ -24,6 +26,9 @@ export function RingkasanJawabanCard({
       <dl className="flex flex-col gap-3">
         <Row label="Umur" value={formatUmur(umur)} />
         <Row label="Jenis kelamin" value={formatJenisKelamin(jenisKelamin)} />
+        {lamaKeluhanHari !== null ? (
+          <Row label="Lama keluhan" value={`${lamaKeluhanHari} hari`} />
+        ) : null}
         <Row
           label="Tanda bahaya"
           value={redFlagYaCount > 0 ? `${redFlagYaCount} dijawab Ya` : 'Tidak ada'}

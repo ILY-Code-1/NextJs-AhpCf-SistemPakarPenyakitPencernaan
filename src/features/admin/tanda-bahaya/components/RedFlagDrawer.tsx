@@ -102,6 +102,14 @@ export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawer
           onChange={(e) => setState((s) => ({ ...s, pertanyaanAwam: e.currentTarget.value }))}
           error={errors.pertanyaanAwam}
         />
+        <Input
+          name="kelompok"
+          label="Kelompok (opsional)"
+          placeholder="Nyeri dada · Perdarahan"
+          value={state.kelompok ?? ''}
+          onChange={(e) => setState((s) => ({ ...s, kelompok: e.currentTarget.value }))}
+          helper="Kosongkan untuk kelompok umum. Pertanyaan dengan kelompok sama akan ditampilkan berkelompok ke pengguna."
+        />
         <div className="flex items-center justify-between gap-3 rounded-control border border-border p-3">
           <div className="flex flex-col gap-0.5">
             <span className="text-caption-strong text-primary-900">Tampilkan di form pengguna</span>

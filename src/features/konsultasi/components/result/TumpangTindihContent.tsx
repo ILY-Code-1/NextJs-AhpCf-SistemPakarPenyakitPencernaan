@@ -39,6 +39,11 @@ export function TumpangTindihContent({ hasil }: TumpangTindihContentProps) {
             {h.deskripsi ? (
               <p className="text-caption text-text-muted">{h.deskripsi}</p>
             ) : null}
+            {h.catatanHasil ? (
+              <p className="text-caption text-text-muted">
+                <strong>Catatan:</strong> {h.catatanHasil}
+              </p>
+            ) : null}
           </Card>
         ))}
       </div>
@@ -64,6 +69,11 @@ export function TumpangTindihContent({ hasil }: TumpangTindihContentProps) {
             Tingkat keyakinan sistem: {Math.round(h.persen)}%
           </p>
           <ProgressBar value={h.persen} size="sm" />
+          {h.catatanHasil ? (
+            <p className="text-caption text-text-muted">
+              <strong>Catatan:</strong> {h.catatanHasil}
+            </p>
+          ) : null}
         </Card>
       ))}
     </>

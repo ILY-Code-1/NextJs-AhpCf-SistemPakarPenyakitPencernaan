@@ -30,6 +30,11 @@ export function NormalContent({ hasil }: NormalContentProps) {
         {top1.deskripsi ? (
           <p className="text-base text-text-muted">{top1.deskripsi}</p>
         ) : null}
+        {top1.catatanHasil ? (
+          <p className="rounded-control border border-border bg-surface-alt px-3 py-2 text-caption text-primary-900">
+            <strong>Catatan:</strong> {top1.catatanHasil}
+          </p>
+        ) : null}
         {top1.saranLines.length > 0 ? (
           <aside className="flex flex-col gap-2 rounded-card border border-primary-300/60 bg-primary-50 p-4">
             <p className="flex items-center gap-2 text-caption-strong text-primary-700">
@@ -55,6 +60,11 @@ export function NormalContent({ hasil }: NormalContentProps) {
                 Tingkat keyakinan sistem: {Math.round(h.persen)}%
               </p>
               <ProgressBar value={h.persen} size="sm" />
+              {h.catatanHasil ? (
+                <p className="text-caption text-text-muted">
+                  <strong>Catatan:</strong> {h.catatanHasil}
+                </p>
+              ) : null}
             </Card>
           ))}
         </div>

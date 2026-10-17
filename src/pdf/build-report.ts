@@ -62,15 +62,24 @@ export function buildReport(model: ReportModel): jsPDF {
   doc.text(`Dibuat ${model.waktuLabel} WIB`, MARGIN, y);
   y += 7;
 
-  // === Info 3-col grid ===
-  const colW = (PAGE_W - MARGIN * 2 - 4) / 3;
-  const infos: Array<[string, string]> = [
-    ['Umur', model.umurLabel],
-    ['Jenis kelamin', model.jenisKelaminLabel],
-    ['Tanda bahaya', model.adaRedFlag ? `${model.redFlagYa.length} dijawab Ya` : 'Tidak ada'],
+  // === Info grid (3 atau 4 kolom bila lama keluhan diisi) ===
+  const infos: Array<{ label: string; value: string; danger?: boolean }> = [
+    { label: 'Umur', value: model.umurLabel },
+    { label: 'Jenis kelamin', value: model.jenisKelaminLabel },
   ];
-  infos.forEach(([label, value], i) => {
-    const x = MARGIN + i * (colW + 2);
+  if (model.lamaKeluhanHari !== null) {
+    infos.push({ label: 'Lama keluhan', value: `${model.lamaKeluhanHari} hari` });
+  }
+  infos.push({
+    label: 'Tanda bahaya',
+    value: model.adaRedFlag ? `${model.redFlagYa.length} dijawab Ya` : 'Tidak ada',
+    danger: model.adaRedFlag,
+  });
+  const infoCols = infos.length;
+  const infoGap = 2;
+  const colW = (PAGE_W - MARGIN * 2 - infoGap * (infoCols - 1)) / infoCols;
+  infos.forEach(({ label, value, danger }, i) => {
+    const x = MARGIN + i * (colW + infoGap);
     doc.setDrawColor(...BORDER);
     doc.setLineWidth(0.2);
     doc.roundedRect(x, y, colW, 13, 1.5, 1.5);
@@ -79,12 +88,36 @@ export function buildReport(model: ReportModel): jsPDF {
     doc.text(label, x + 3, y + 4.5);
     doc.setFontSize(11);
     doc.setFont('helvetica', 'bold');
-    const color = i === 2 && model.adaRedFlag ? DANGER : PRIMARY_900;
+    const color = danger ? DANGER : PRIMARY_900;
     doc.setTextColor(color[0], color[1], color[2]);
     doc.text(value, x + 3, y + 10);
     doc.setFont('helvetica', 'normal');
   });
   y += 17;
+
+  // === Peringatan umur / lama keluhan (warning) ===
+  const peringatanTexts: string[] = [];
+  if (model.peringatanUmurText) peringatanTexts.push(model.peringatanUmurText);
+  if (model.peringatanLamaText) peringatanTexts.push(model.peringatanLamaText);
+  if (peringatanTexts.length > 0) {
+    const WARNING: [number, number, number] = [180, 83, 9];
+    const WARNING_BG: [number, number, number] = [254, 243, 199];
+    const combined = peringatanTexts.join(' ');
+    const lines = doc.splitTextToSize(combined, PAGE_W - MARGIN * 2 - 6) as string[];
+    const bannerH = Math.max(10, 4 + lines.length * 4);
+    doc.setFillColor(...WARNING_BG);
+    doc.setDrawColor(...WARNING);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(MARGIN, y, PAGE_W - MARGIN * 2, bannerH, 2, 2, 'FD');
+    doc.setTextColor(...WARNING);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('Peringatan', MARGIN + 3, y + 5);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text(lines, MARGIN + 3, y + 9);
+    y += bannerH + 4;
+  }
 
   // === Danger banner ===
   if (model.adaRedFlag) {
@@ -151,6 +184,16 @@ export function buildReport(model: ReportModel): jsPDF {
         { align: 'right' },
       );
       y += 6;
+      if (h.catatanHasil && h.catatanHasil.trim().length > 0) {
+        const catatanLines = doc.splitTextToSize(
+          `Catatan: ${h.catatanHasil.trim()}`,
+          PAGE_W - MARGIN * 2,
+        ) as string[];
+        doc.setFontSize(8);
+        doc.setTextColor(...TEXT_MUTED);
+        doc.text(catatanLines, MARGIN, y);
+        y += catatanLines.length * 3.5 + 1;
+      }
     });
   }
   y += 2;

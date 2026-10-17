@@ -295,3 +295,38 @@ frekuensi, kelompok tanda bahaya, dan `redFlagYa.size() <= 30`. Perubahan di P1:
 
 Backwards compat: dokumen `config/app` lama tanpa field baru akan GAGAL zod parse. Dev yang
 sudah save config lama perlu save ulang (nilai default akan diisi otomatis).
+
+## 2026-10-15 — Step P2 + P3: alur publik & admin selaras plan v1.1
+
+**Alur publik:**
+- `KonsultasiProvider` + `types.ts`: tambah `lamaKeluhanHari: number | null` + `setLamaKeluhanHari`,
+  dengan parsing defensif dari sessionStorage (hanya integer ≥ 0).
+- `/konsultasi/data-diri`: input "Lama keluhan (hari)" tampil bila `kb.config.tanyaLamaKeluhan`
+  (true di default v1.1). Boleh kosong = null, divalidasi 0..3650 bila diisi.
+- `/konsultasi/tanda-bahaya`: kelompok dinamis dari `red_flag.kelompok`. Grup "Umum" selalu
+  tampil pertama (untuk `kelompok === null | ""`), lalu grup sisanya urut berdasarkan dokumen
+  pertama di tiap grup.
+- `useKonsultasiResult`: panggil `computePeringatan` dengan `umurWaspada` + `batasLamaKeluhanHari`
+  dari KB. Expose `peringatan: PeringatanResult`. Save `lamaKeluhanHari` ke `konsultasi` doc.
+- `pdf/report-model` + `build-report`: tambah `lamaKeluhanHari`, `peringatanUmurText`,
+  `peringatanLamaText`, `catatanHasil` per item hasil. Info 3-kolom berubah ke 4 kolom bila
+  lama keluhan diisi. Banner "Peringatan" warning tampil bila ada teks peringatan. Catatan
+  hasil per penyakit tampil di bawah bar hasil.
+- `ResultView`: render banner warning peringatan + oper `lamaKeluhanHari` ke
+  `RingkasanJawabanCard`. `NormalContent` + `TumpangTindihContent` tampilkan `catatanHasil`
+  per kartu penyakit.
+
+**Alur admin:**
+- `RedFlagDrawer`: tambah input "Kelompok (opsional)" + helper menjelaskan grouping di UI
+  pengguna.
+- `/admin/tanda-bahaya`: kolom baru "Kelompok" menampilkan nilai atau "Umum" (text muted)
+  untuk null.
+- `AmbangCard`: ubah grid dari 4 kolom (lg:grid-cols-4) ke 3 kolom; tambah input "Umur
+  waspada" dan geser urutan: batas umur → umur waspada → top N (baris 1); ambang minimum →
+  ambang selisih (baris 2). Helper selisih diubah ke `≤` untuk sesuai aturan v1.1.
+- `TeksCard`: tambah 2 textarea "Teks peringatan umur" dan "Teks peringatan lama keluhan"
+  dengan helper menjelaskan kapan masing-masing muncul.
+- `/admin/konfigurasi` page: route semua field baru lewat `onChange` patch.
+- `RiwayatDetailDrawer`: tampilkan "Lama keluhan" sebagai salah satu meta (atau "—" bila null).
+
+Tidak ada perubahan Firestore Rules atau schema di P2+P3; semua sudah diset di P1.

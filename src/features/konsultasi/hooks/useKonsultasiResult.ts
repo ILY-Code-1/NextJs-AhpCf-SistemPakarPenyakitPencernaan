@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { evaluate, type EvaluateResult } from '@/core/cf/evaluate';
+import { computePeringatan, type PeringatanResult } from '@/core/cf/warnings';
 import { getDb } from '@/lib/firebase/client';
 import { createKonsultasi } from '@/repositories/konsultasi.repo';
 import type { Kb } from '@/schemas/kb';
@@ -24,10 +25,13 @@ export interface UseKonsultasiResult {
   readonly kb: Kb | null;
   readonly state: KonsultasiState;
   readonly result: EvaluateResult | null;
+  readonly peringatan: PeringatanResult;
   readonly waktu: Date | null;
   readonly docId: string | null;
   readonly error: string | null;
 }
+
+const EMPTY_PERINGATAN: PeringatanResult = { umurWaspada: false, lamaKeluhan: false };
 
 export function useKonsultasiResult(): UseKonsultasiResult {
   const { state, hydrated } = useKonsultasi();
@@ -56,12 +60,22 @@ export function useKonsultasiResult(): UseKonsultasiResult {
     });
   }, [hydrated, kb.status, kb.kb, state.jawabanGejala]);
 
+  const peringatan = useMemo<PeringatanResult>(() => {
+    if (!hydrated || kb.status !== 'ready' || !kb.kb || state.umur === null) return EMPTY_PERINGATAN;
+    return computePeringatan(
+      { umur: state.umur, lamaKeluhanHari: state.lamaKeluhanHari },
+      {
+        umurWaspada: kb.kb.config.umurWaspada,
+        batasLamaKeluhanHari: kb.kb.config.batasLamaKeluhanHari ?? Number.POSITIVE_INFINITY,
+      },
+    );
+  }, [hydrated, kb.status, kb.kb, state.umur, state.lamaKeluhanHari]);
+
   useEffect(() => {
     if (didSave.current) return;
     if (!hydrated || kb.status !== 'ready' || !kb.kb || !result) return;
     if (state.umur === null || !state.jenisKelamin) return;
     didSave.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSaving(true);
     (async () => {
       try {
@@ -69,7 +83,7 @@ export function useKonsultasiResult(): UseKonsultasiResult {
         const id = await createKonsultasi(db, {
           umur: state.umur as number,
           jenisKelamin: state.jenisKelamin!,
-          lamaKeluhanHari: null,
+          lamaKeluhanHari: state.lamaKeluhanHari,
           kbVersion: kb.kb!.version,
           cfMode: kb.kb!.config.cfPakarMode,
           jawabanGejala: Object.fromEntries(
@@ -93,7 +107,17 @@ export function useKonsultasiResult(): UseKonsultasiResult {
         setSaving(false);
       }
     })();
-  }, [hydrated, kb.status, kb.kb, result, state.umur, state.jenisKelamin, state.redFlagYa, state.jawabanGejala]);
+  }, [
+    hydrated,
+    kb.status,
+    kb.kb,
+    result,
+    state.umur,
+    state.jenisKelamin,
+    state.lamaKeluhanHari,
+    state.redFlagYa,
+    state.jawabanGejala,
+  ]);
 
   let phase: ResultPhase = 'ready';
   if (!hydrated) phase = 'hydrating';
@@ -109,6 +133,7 @@ export function useKonsultasiResult(): UseKonsultasiResult {
     kb: kb.kb,
     state,
     result,
+    peringatan,
     waktu,
     docId,
     error: kb.error ?? saveError,

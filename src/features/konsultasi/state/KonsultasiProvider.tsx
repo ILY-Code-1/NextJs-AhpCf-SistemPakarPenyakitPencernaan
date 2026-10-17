@@ -22,6 +22,7 @@ export interface KonsultasiContextValue {
   readonly hydrated: boolean;
   setUmur(umur: number | null): void;
   setJenisKelamin(jk: JenisKelamin | null): void;
+  setLamaKeluhanHari(hari: number | null): void;
   setRedFlagYa(ids: readonly string[]): void;
   toggleRedFlag(id: string, value: boolean): void;
   setJawaban(gejalaId: string, nilai: number): void;
@@ -41,6 +42,12 @@ function readFromStorage(): KonsultasiState | null {
       jenisKelamin:
         parsed.jenisKelamin === 'L' || parsed.jenisKelamin === 'P' || parsed.jenisKelamin === 'T'
           ? parsed.jenisKelamin
+          : null,
+      lamaKeluhanHari:
+        typeof parsed.lamaKeluhanHari === 'number' &&
+        Number.isFinite(parsed.lamaKeluhanHari) &&
+        parsed.lamaKeluhanHari >= 0
+          ? Math.floor(parsed.lamaKeluhanHari)
           : null,
       redFlagYa: Array.isArray(parsed.redFlagYa)
         ? parsed.redFlagYa.filter((x): x is string => typeof x === 'string')
@@ -105,6 +112,10 @@ export function KonsultasiProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({ ...prev, jenisKelamin: jk }));
   }, []);
 
+  const setLamaKeluhanHari = useCallback((hari: number | null) => {
+    setState((prev) => ({ ...prev, lamaKeluhanHari: hari }));
+  }, []);
+
   const setRedFlagYa = useCallback((ids: readonly string[]) => {
     setState((prev) => ({ ...prev, redFlagYa: [...ids] }));
   }, []);
@@ -136,8 +147,28 @@ export function KonsultasiProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<KonsultasiContextValue>(
-    () => ({ state, hydrated, setUmur, setJenisKelamin, setRedFlagYa, toggleRedFlag, setJawaban, reset }),
-    [state, hydrated, setUmur, setJenisKelamin, setRedFlagYa, toggleRedFlag, setJawaban, reset],
+    () => ({
+      state,
+      hydrated,
+      setUmur,
+      setJenisKelamin,
+      setLamaKeluhanHari,
+      setRedFlagYa,
+      toggleRedFlag,
+      setJawaban,
+      reset,
+    }),
+    [
+      state,
+      hydrated,
+      setUmur,
+      setJenisKelamin,
+      setLamaKeluhanHari,
+      setRedFlagYa,
+      toggleRedFlag,
+      setJawaban,
+      reset,
+    ],
   );
 
   return <Context.Provider value={value}>{children}</Context.Provider>;

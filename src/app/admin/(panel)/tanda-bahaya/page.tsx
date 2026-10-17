@@ -69,6 +69,7 @@ export default function AdminTandaBahayaPage() {
             <Tr>
               <Th className="w-12">No</Th>
               <Th>Pertanyaan</Th>
+              <Th className="w-32">Kelompok</Th>
               <Th className="w-24">Tampil</Th>
               <Th className="w-28 text-right">Aksi</Th>
             </Tr>
@@ -80,6 +81,13 @@ export default function AdminTandaBahayaPage() {
                 <Td>
                   <p className="text-base text-primary-900">{item.pertanyaanAwam}</p>
                   <p className="text-caption text-text-muted">{item.nama}</p>
+                </Td>
+                <Td>
+                  {item.kelompok ? (
+                    <span className="text-caption-strong text-primary-900">{item.kelompok}</span>
+                  ) : (
+                    <span className="text-caption text-text-muted">Umum</span>
+                  )}
                 </Td>
                 <Td>
                   <Toggle

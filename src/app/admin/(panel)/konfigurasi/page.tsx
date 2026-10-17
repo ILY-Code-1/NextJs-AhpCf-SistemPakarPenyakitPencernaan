@@ -57,11 +57,13 @@ export default function AdminKonfigurasiPage() {
           />
           <AmbangCard
             batasUmur={cfg.form.batasUmur}
+            umurWaspada={cfg.form.umurWaspada}
             ambangMinimum={cfg.form.ambangMinimum}
             ambangSelisih={cfg.form.ambangSelisih}
             topN={cfg.form.topN}
             onChange={(patch) => {
               if (patch.batasUmur !== undefined) cfg.update('batasUmur', patch.batasUmur);
+              if (patch.umurWaspada !== undefined) cfg.update('umurWaspada', patch.umurWaspada);
               if (patch.ambangMinimum !== undefined) cfg.update('ambangMinimum', patch.ambangMinimum);
               if (patch.ambangSelisih !== undefined) cfg.update('ambangSelisih', patch.ambangSelisih);
               if (patch.topN !== undefined) cfg.update('topN', patch.topN);
@@ -71,11 +73,17 @@ export default function AdminKonfigurasiPage() {
           <TeksCard
             teksDisclaimer={cfg.form.teksDisclaimer}
             teksTandaBahaya={cfg.form.teksTandaBahaya}
+            teksPeringatanUmur={cfg.form.teksPeringatanUmur}
+            teksPeringatanLama={cfg.form.teksPeringatanLama}
             tanyaLamaKeluhan={cfg.form.tanyaLamaKeluhan}
             batasLamaKeluhanHari={cfg.form.batasLamaKeluhanHari}
             onChange={(patch) => {
               if (patch.teksDisclaimer !== undefined) cfg.update('teksDisclaimer', patch.teksDisclaimer);
               if (patch.teksTandaBahaya !== undefined) cfg.update('teksTandaBahaya', patch.teksTandaBahaya);
+              if (patch.teksPeringatanUmur !== undefined)
+                cfg.update('teksPeringatanUmur', patch.teksPeringatanUmur);
+              if (patch.teksPeringatanLama !== undefined)
+                cfg.update('teksPeringatanLama', patch.teksPeringatanLama);
               if (patch.tanyaLamaKeluhan !== undefined) cfg.update('tanyaLamaKeluhan', patch.tanyaLamaKeluhan);
               if (patch.batasLamaKeluhanHari !== undefined)
                 cfg.update('batasLamaKeluhanHari', patch.batasLamaKeluhanHari);
