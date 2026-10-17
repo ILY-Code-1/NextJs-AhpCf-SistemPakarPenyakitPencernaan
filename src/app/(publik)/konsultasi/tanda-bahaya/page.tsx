@@ -55,8 +55,8 @@ export default function TandaBahayaPage() {
     }
   }, [hydrated, state.umur, state.jenisKelamin, router]);
 
-  const redFlags = kb.kb?.redFlag ?? [];
-  const groups = useMemo(() => groupRedFlags(redFlags), [redFlags]);
+  const redFlags = kb.kb?.redFlag;
+  const groups = useMemo(() => groupRedFlags(redFlags ?? []), [redFlags]);
   const yaCount = state.redFlagYa.length;
 
   if (!hydrated) return null;
@@ -74,7 +74,7 @@ export default function TandaBahayaPage() {
         <Card padding="lg" className="border-danger/40 bg-danger-bg/40" title="Tanda bahaya">
           <p className="text-base text-text-muted">Memuat daftar tanda bahaya…</p>
         </Card>
-      ) : kb.status !== 'ready' || redFlags.length === 0 ? (
+      ) : kb.status !== 'ready' || !redFlags || redFlags.length === 0 ? (
         <Card padding="lg" className="border-danger/40 bg-danger-bg/40" title="Tanda bahaya">
           <div className="flex items-start gap-3 rounded-card border border-dashed border-danger/40 bg-surface p-4">
             <ShieldAlert className="h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
