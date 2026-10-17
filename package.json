@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:rules": "firebase emulators:exec --only firestore --project demo-gal-rules \"vitest run --config vitest.rules.config.mts\"",
     "emulators": "firebase emulators:start",
+    "seed:emulator": "firebase emulators:exec --only firestore,auth --project demo-gal-local \"node scripts/seed-emulator.mjs\"",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

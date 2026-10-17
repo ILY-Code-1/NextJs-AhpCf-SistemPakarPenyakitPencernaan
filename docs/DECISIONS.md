@@ -330,3 +330,23 @@ sudah save config lama perlu save ulang (nilai default akan diisi otomatis).
 - `RiwayatDetailDrawer`: tampilkan "Lama keluhan" sebagai salah satu meta (atau "—" bila null).
 
 Tidak ada perubahan Firestore Rules atau schema di P2+P3; semua sudah diset di P1.
+
+## 2026-10-15 — Step 11: seed data awal + skrip emulator + README rilis
+
+- `seed/data-awal.json`: data lengkap plan v1.1 bagian 14 (6 penyakit + relasi gejala, 28
+  gejala, 11 tanda bahaya + kelompok "Nyeri dada", config v1.1 default). **Bobot AHP semua 0**
+  dan `ahpStatus: 'belum_diisi'` — dokter mengisi di wawancara 2 lewat `/admin/ahp`.
+  Field `saran` per penyakit sengaja dikosongkan karena dokter juga mengisinya saat wawancara.
+- `scripts/seed-emulator.mjs`: ~70 baris Node ESM yang baca JSON + tulis ke Firestore
+  Emulator. Dipanggil via `npm run seed:emulator` (membungkus `firebase emulators:exec`).
+  Tidak menyentuh `kb/current` — admin tetap wajib Publikasikan via UI. **Tidak ada skrip
+  seed produksi**; sesuai keputusan user: data real diinput manual via UI admin.
+- `README.md` ditulis ulang dari template Vercel menjadi dokumen rilis:
+  prasyarat Node 24 + Java 21, setup lokal, pakai emulator + seed, buat akun admin (deploy
+  Rules sebelum dokumen `admins/{uid}`), alur pengisian data 7 langkah, deploy manual,
+  tabel kuota Spark + estimasi 1 konsultasi ≈ 1 baca + 1 tulis, troubleshooting 6 kasus
+  umum, daftar periksa rilis dengan 17 item, catatan Tahap 2 (wawancara 2).
+
+Tidak menulis test e2e karena skala tugas akhir kecil; alur publik + admin sudah dicakup
+oleh unit tests core (CF ambang, warnings) + rules tests (23 skenario anonim/admin/non-admin)
++ aggregate tests (8 skenario insight). Audit manual kosong/error state cukup di dev server.

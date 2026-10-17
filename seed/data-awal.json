@@ -1,0 +1,184 @@
+{
+  "_meta": {
+    "source": "plan/plan V1.1.md bagian 14",
+    "catatan": "Nilai AHP/bobot TIDAK diisi di sini. Admin + dokter mengisinya lewat halaman /admin/ahp pada wawancara 2. Saran per penyakit juga diisi dokter.",
+    "versi": "1.1",
+    "updatedAt": "2026-10-15"
+  },
+  "config": {
+    "cfPakarMode": "B",
+    "batasUmur": 18,
+    "umurWaspada": 50,
+    "ambangMinimum": 40,
+    "ambangSelisih": 4,
+    "topN": 3,
+    "skalaCfUser": [
+      { "label": "Tidak pernah", "nilai": 0 },
+      { "label": "Jarang", "nilai": 0.4 },
+      { "label": "Kadang", "nilai": 0.6 },
+      { "label": "Sering", "nilai": 0.8 },
+      { "label": "Selalu", "nilai": 1.0 }
+    ],
+    "tanyaLamaKeluhan": true,
+    "batasLamaKeluhanHari": 7,
+    "teksDisclaimer": "Hasil ini adalah dugaan awal dari sistem, bukan diagnosis, dan tidak menggantikan pemeriksaan oleh dokter.",
+    "teksTandaBahaya": "Sebaiknya konsultasi ke dokter. Nyeri dada perlu pemeriksaan jantung.",
+    "teksPeringatanUmur": "Pada usia 50 tahun ke atas, keluhan pencernaan sebaiknya diperiksakan ke dokter.",
+    "teksPeringatanLama": "Keluhan yang berlangsung 7 hari atau lebih sebaiknya diperiksakan ke dokter.",
+    "kbVersion": 0
+  },
+  "penyakit": [
+    {
+      "id": "p-diare-akut",
+      "nama": "Diare akut",
+      "deskripsi": "Buang air besar cair lebih sering dari biasanya dengan onset baru.",
+      "saran": "",
+      "catatanHasil": "Keluhan 7 hari atau lebih perlu pemeriksaan dokter.",
+      "urutan": 1,
+      "aktif": true,
+      "gejala": [
+        { "gejalaId": "g01", "bobotAhp": 0 },
+        { "gejalaId": "g02", "bobotAhp": 0 },
+        { "gejalaId": "g03", "bobotAhp": 0 },
+        { "gejalaId": "g04", "bobotAhp": 0 },
+        { "gejalaId": "g05", "bobotAhp": 0 },
+        { "gejalaId": "g07", "bobotAhp": 0 }
+      ],
+      "ahpStatus": "belum_diisi"
+    },
+    {
+      "id": "p-maag",
+      "nama": "Maag",
+      "deskripsi": "Keluhan nyeri atau tidak nyaman di perut bagian atas yang belum diperiksa lebih lanjut (dispepsia).",
+      "saran": "",
+      "catatanHasil": null,
+      "urutan": 2,
+      "aktif": true,
+      "gejala": [
+        { "gejalaId": "g02", "bobotAhp": 0 },
+        { "gejalaId": "g08", "bobotAhp": 0 },
+        { "gejalaId": "g09", "bobotAhp": 0 },
+        { "gejalaId": "g10", "bobotAhp": 0 },
+        { "gejalaId": "g11", "bobotAhp": 0 },
+        { "gejalaId": "g12", "bobotAhp": 0 }
+      ],
+      "ahpStatus": "belum_diisi"
+    },
+    {
+      "id": "p-gastritis",
+      "nama": "Gastritis",
+      "deskripsi": "Peradangan lapisan lambung; dipastikan lewat pemeriksaan.",
+      "saran": "",
+      "catatanHasil": "Dipastikan lewat pemeriksaan oleh dokter.",
+      "urutan": 3,
+      "aktif": true,
+      "gejala": [
+        { "gejalaId": "g02", "bobotAhp": 0 },
+        { "gejalaId": "g03", "bobotAhp": 0 },
+        { "gejalaId": "g08", "bobotAhp": 0 },
+        { "gejalaId": "g10", "bobotAhp": 0 },
+        { "gejalaId": "g11", "bobotAhp": 0 },
+        { "gejalaId": "g17", "bobotAhp": 0 }
+      ],
+      "ahpStatus": "belum_diisi"
+    },
+    {
+      "id": "p-gerd",
+      "nama": "GERD",
+      "deskripsi": "Asam lambung naik ke kerongkongan.",
+      "saran": "",
+      "catatanHasil": "Penyakit ini biasanya berulang.",
+      "urutan": 4,
+      "aktif": true,
+      "gejala": [
+        { "gejalaId": "g02", "bobotAhp": 0 },
+        { "gejalaId": "g08", "bobotAhp": 0 },
+        { "gejalaId": "g13", "bobotAhp": 0 },
+        { "gejalaId": "g14", "bobotAhp": 0 },
+        { "gejalaId": "g15", "bobotAhp": 0 },
+        { "gejalaId": "g16", "bobotAhp": 0 }
+      ],
+      "ahpStatus": "belum_diisi"
+    },
+    {
+      "id": "p-tifoid",
+      "nama": "Demam tifoid",
+      "deskripsi": "Infeksi bakteri dengan demam yang naik bertahap.",
+      "saran": "",
+      "catatanHasil": "Perlu pemeriksaan laboratorium untuk memastikan.",
+      "urutan": 5,
+      "aktif": true,
+      "gejala": [
+        { "gejalaId": "g06", "bobotAhp": 0 },
+        { "gejalaId": "g17", "bobotAhp": 0 },
+        { "gejalaId": "g18", "bobotAhp": 0 },
+        { "gejalaId": "g19", "bobotAhp": 0 },
+        { "gejalaId": "g20", "bobotAhp": 0 },
+        { "gejalaId": "g21", "bobotAhp": 0 },
+        { "gejalaId": "g22", "bobotAhp": 0 }
+      ],
+      "ahpStatus": "belum_diisi"
+    },
+    {
+      "id": "p-hemoroid",
+      "nama": "Hemoroid",
+      "deskripsi": "Pembengkakan pembuluh darah di sekitar atau dalam anus.",
+      "saran": "",
+      "catatanHasil": "Perdarahan dari anus perlu diperiksa dokter untuk memastikan penyebabnya.",
+      "urutan": 6,
+      "aktif": true,
+      "gejala": [
+        { "gejalaId": "g23", "bobotAhp": 0 },
+        { "gejalaId": "g24", "bobotAhp": 0 },
+        { "gejalaId": "g25", "bobotAhp": 0 },
+        { "gejalaId": "g26", "bobotAhp": 0 },
+        { "gejalaId": "g27", "bobotAhp": 0 },
+        { "gejalaId": "g28", "bobotAhp": 0 }
+      ],
+      "ahpStatus": "belum_diisi"
+    }
+  ],
+  "gejala": [
+    { "id": "g01", "kode": "G01", "nama": "BAB cair lebih dari 3x sehari", "pertanyaanAwam": "Seberapa sering buang air besar Anda cair dan lebih dari 3 kali sehari?", "urutan": 1, "kelompok": null, "aktif": true },
+    { "id": "g02", "kode": "G02", "nama": "Mual", "pertanyaanAwam": "Seberapa sering perut terasa enek dan ada dorongan seperti mau muntah?", "urutan": 2, "kelompok": null, "aktif": true },
+    { "id": "g03", "kode": "G03", "nama": "Muntah", "pertanyaanAwam": "Seberapa sering Anda muntah?", "urutan": 3, "kelompok": null, "aktif": true },
+    { "id": "g04", "kode": "G04", "nama": "Nyeri atau kram perut", "pertanyaanAwam": "Seberapa sering perut terasa nyeri atau kram?", "urutan": 4, "kelompok": null, "aktif": true },
+    { "id": "g05", "kode": "G05", "nama": "Demam", "pertanyaanAwam": "Seberapa sering suhu tubuh lebih dari 37,5 °C?", "urutan": 5, "kelompok": null, "aktif": true },
+    { "id": "g06", "kode": "G06", "nama": "Demam yang naik bertahap", "pertanyaanAwam": "Apakah demam naik pelan-pelan selama beberapa hari dan tidak turun?", "urutan": 6, "kelompok": null, "aktif": true },
+    { "id": "g07", "kode": "G07", "nama": "Tanda dehidrasi ringan", "pertanyaanAwam": "Seberapa sering Anda pusing, mulut kering, atau buang air kecil berkurang?", "urutan": 7, "kelompok": null, "aktif": true },
+    { "id": "g08", "kode": "G08", "nama": "Nyeri ulu hati", "pertanyaanAwam": "Seberapa sering perut bagian atas (di bawah tulang dada) terasa nyeri atau perih?", "urutan": 8, "kelompok": null, "aktif": true },
+    { "id": "g09", "kode": "G09", "nama": "Rasa terbakar di ulu hati", "pertanyaanAwam": "Seberapa sering perut bagian atas terasa panas atau perih setelah makan?", "urutan": 9, "kelompok": null, "aktif": true },
+    { "id": "g10", "kode": "G10", "nama": "Perut penuh atau begah setelah makan", "pertanyaanAwam": "Seberapa sering perut terasa penuh atau begah setelah makan?", "urutan": 10, "kelompok": null, "aktif": true },
+    { "id": "g11", "kode": "G11", "nama": "Cepat kenyang", "pertanyaanAwam": "Seberapa sering Anda cepat kenyang saat makan?", "urutan": 11, "kelompok": null, "aktif": true },
+    { "id": "g12", "kode": "G12", "nama": "Kembung atau sering sendawa", "pertanyaanAwam": "Seberapa sering perut kembung atau Anda sering sendawa?", "urutan": 12, "kelompok": null, "aktif": true },
+    { "id": "g13", "kode": "G13", "nama": "Rasa terbakar di dada setelah makan", "pertanyaanAwam": "Seberapa sering ada rasa panas yang naik dari ulu hati ke dada tengah, kadang dengan rasa asam atau pahit di mulut?", "urutan": 13, "kelompok": null, "aktif": true },
+    { "id": "g14", "kode": "G14", "nama": "Rasa asam atau pahit naik ke mulut", "pertanyaanAwam": "Seberapa sering rasa asam atau pahit naik ke mulut?", "urutan": 14, "kelompok": null, "aktif": true },
+    { "id": "g15", "kode": "G15", "nama": "Nyeri saat menelan", "pertanyaanAwam": "Seberapa sering Anda merasa nyeri saat menelan?", "urutan": 15, "kelompok": null, "aktif": true },
+    { "id": "g16", "kode": "G16", "nama": "Sulit tidur karena rasa terbakar atau asam naik", "pertanyaanAwam": "Seberapa sering rasa terbakar atau asam yang naik membuat Anda sulit tidur?", "urutan": 16, "kelompok": null, "aktif": true },
+    { "id": "g17", "kode": "G17", "nama": "Hilang nafsu makan", "pertanyaanAwam": "Seberapa sering Anda kehilangan nafsu makan?", "urutan": 17, "kelompok": null, "aktif": true },
+    { "id": "g18", "kode": "G18", "nama": "Sakit kepala", "pertanyaanAwam": "Seberapa sering Anda sakit kepala?", "urutan": 18, "kelompok": null, "aktif": true },
+    { "id": "g19", "kode": "G19", "nama": "Lemas dan nyeri otot", "pertanyaanAwam": "Seberapa sering badan terasa lemas dan nyeri otot?", "urutan": 19, "kelompok": null, "aktif": true },
+    { "id": "g20", "kode": "G20", "nama": "Nyeri atau kembung perut", "pertanyaanAwam": "Seberapa sering perut terasa nyeri atau kembung?", "urutan": 20, "kelompok": null, "aktif": true },
+    { "id": "g21", "kode": "G21", "nama": "Sembelit di awal, lalu diare", "pertanyaanAwam": "Apakah awalnya sulit BAB lalu berubah menjadi diare?", "urutan": 21, "kelompok": null, "aktif": true },
+    { "id": "g22", "kode": "G22", "nama": "Mual atau muntah", "pertanyaanAwam": "Seberapa sering Anda mual atau muntah?", "urutan": 22, "kelompok": null, "aktif": true },
+    { "id": "g23", "kode": "G23", "nama": "Darah merah segar saat BAB", "pertanyaanAwam": "Seberapa sering ada darah merah segar di tinja, tisu, atau air toilet setelah BAB?", "urutan": 23, "kelompok": null, "aktif": true },
+    { "id": "g24", "kode": "G24", "nama": "Benjolan keras atau nyeri tekan di sekitar anus", "pertanyaanAwam": "Seberapa sering ada benjolan keras atau nyeri tekan di sekitar anus?", "urutan": 24, "kelompok": null, "aktif": true },
+    { "id": "g25", "kode": "G25", "nama": "Benjolan keluar dari anus saat mengejan", "pertanyaanAwam": "Seberapa sering ada benjolan yang keluar dari anus saat mengejan (kadang masuk sendiri)?", "urutan": 25, "kelompok": null, "aktif": true },
+    { "id": "g26", "kode": "G26", "nama": "Gatal atau iritasi di sekitar anus", "pertanyaanAwam": "Seberapa sering sekitar anus terasa gatal atau iritasi?", "urutan": 26, "kelompok": null, "aktif": true },
+    { "id": "g27", "kode": "G27", "nama": "Nyeri atau tidak nyaman di anus", "pertanyaanAwam": "Seberapa sering anus terasa nyeri atau tidak nyaman, terutama saat duduk atau BAB?", "urutan": 27, "kelompok": null, "aktif": true },
+    { "id": "g28", "kode": "G28", "nama": "Sembelit atau mengejan saat BAB", "pertanyaanAwam": "Seberapa sering Anda sembelit atau harus mengejan saat BAB?", "urutan": 28, "kelompok": null, "aktif": true }
+  ],
+  "red_flag": [
+    { "id": "r01", "nama": "Muntah darah", "pertanyaanAwam": "Apakah Anda muntah darah?", "kelompok": null, "urutan": 1, "aktif": true },
+    { "id": "r02", "nama": "BAB hitam", "pertanyaanAwam": "Apakah BAB Anda berwarna hitam?", "kelompok": null, "urutan": 2, "aktif": true },
+    { "id": "r03", "nama": "Nyeri perut hebat", "pertanyaanAwam": "Apakah Anda merasakan nyeri perut yang hebat?", "kelompok": null, "urutan": 3, "aktif": true },
+    { "id": "r04", "nama": "Muntah setiap makan/minum", "pertanyaanAwam": "Apakah setiap kali makan atau minum selalu dimuntahkan?", "kelompok": null, "urutan": 4, "aktif": true },
+    { "id": "r05", "nama": "Sulit menelan menetap", "pertanyaanAwam": "Apakah Anda sulit menelan, dan keluhannya menetap atau makin berat?", "kelompok": null, "urutan": 5, "aktif": true },
+    { "id": "r06", "nama": "Berat badan turun tanpa sebab", "pertanyaanAwam": "Apakah berat badan Anda turun tanpa sebab yang jelas?", "kelompok": null, "urutan": 6, "aktif": true },
+    { "id": "r07", "nama": "Sangat lemas / dehidrasi berat", "pertanyaanAwam": "Apakah Anda sangat lemas, tidak bisa makan atau minum, atau urine sangat sedikit?", "kelompok": null, "urutan": 7, "aktif": true },
+    { "id": "r08", "nama": "Kesadaran menurun atau bingung", "pertanyaanAwam": "Apakah kesadaran Anda menurun atau Anda merasa bingung?", "kelompok": null, "urutan": 8, "aktif": true },
+    { "id": "r09", "nama": "Nyeri dada seperti tertindih", "pertanyaanAwam": "Apakah nyeri dada terasa seperti tertekan beban berat, tertindih, atau diremas?", "kelompok": "Nyeri dada", "urutan": 9, "aktif": true },
+    { "id": "r10", "nama": "Nyeri dada menjalar", "pertanyaanAwam": "Apakah nyeri dada menjalar ke lengan kiri, leher, rahang, atau punggung?", "kelompok": "Nyeri dada", "urutan": 10, "aktif": true },
+    { "id": "r11", "nama": "Nyeri dada + keringat dingin", "pertanyaanAwam": "Apakah nyeri dada disertai keringat dingin, sesak napas hebat, atau pusing mendadak?", "kelompok": "Nyeri dada", "urutan": 11, "aktif": true }
+  ]
+}
