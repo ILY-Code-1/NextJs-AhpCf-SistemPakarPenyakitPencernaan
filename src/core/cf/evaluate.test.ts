@@ -152,3 +152,56 @@ describe('evaluate status outcomes', () => {
     expect(result.hasil[0]?.persen).toBeCloseTo(60, 10);
   });
 });
+
+describe('evaluate ambang edge cases (plan v1.1)', () => {
+  const AMBANG = { ambangMinimum: 40, ambangSelisih: 4, topN: 3 } as const;
+
+  it('p1 = 39.99 → belum_cukup', () => {
+    const result = evaluate({
+      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.3999 } }],
+      jawabanGejala: { G1: 1 },
+      mode: 'A',
+      ...AMBANG,
+    });
+    expect(result.status).toBe('belum_cukup');
+    expect(result.hasil).toEqual([]);
+  });
+
+  it('p1 = 40.00 tepat → bukan belum_cukup (ambang inklusif)', () => {
+    const result = evaluate({
+      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.4 } }],
+      jawabanGejala: { G1: 1 },
+      mode: 'A',
+      ...AMBANG,
+    });
+    expect(result.status).not.toBe('belum_cukup');
+    expect(result.hasil[0]?.persen).toBeCloseTo(40, 10);
+  });
+
+  it('(p1 − p2) = 4.00 tepat → tumpang_tindih (ambang inklusif)', () => {
+    const result = evaluate({
+      penyakit: [
+        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.5 } },
+        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 0.46 } },
+      ],
+      jawabanGejala: { G1: 1 },
+      mode: 'A',
+      ...AMBANG,
+    });
+    expect(result.status).toBe('tumpang_tindih');
+    expect(result.hasil).toHaveLength(2);
+  });
+
+  it('(p1 − p2) = 4.01 → ok', () => {
+    const result = evaluate({
+      penyakit: [
+        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.5 } },
+        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 0.4599 } },
+      ],
+      jawabanGejala: { G1: 1 },
+      mode: 'A',
+      ...AMBANG,
+    });
+    expect(result.status).toBe('ok');
+  });
+});

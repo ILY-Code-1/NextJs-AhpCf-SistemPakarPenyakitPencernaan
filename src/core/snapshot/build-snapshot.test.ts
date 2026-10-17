@@ -10,17 +10,20 @@ import {
 const BASE_CONFIG: SnapshotConfig = {
   cfPakarMode: 'B',
   batasUmur: 18,
-  ambangMinimum: 20,
-  ambangSelisih: 5,
+  umurWaspada: 50,
+  ambangMinimum: 40,
+  ambangSelisih: 4,
   topN: 3,
   skalaCfUser: [
-    { label: 'Tidak', nilai: 0 },
-    { label: 'Yakin', nilai: 0.8 },
+    { label: 'Tidak pernah', nilai: 0 },
+    { label: 'Selalu', nilai: 1 },
   ],
-  tanyaLamaKeluhan: false,
-  batasLamaKeluhanHari: null,
+  tanyaLamaKeluhan: true,
+  batasLamaKeluhanHari: 7,
   teksDisclaimer: 'disclaimer',
   teksTandaBahaya: 'bahaya',
+  teksPeringatanUmur: 'peringatan umur',
+  teksPeringatanLama: 'peringatan lama',
 };
 
 const now = Date.UTC(2026, 9, 10, 7, 32);
@@ -52,7 +55,7 @@ function makeGejala(id: string, aktif = true, urutan = 1): SnapshotGejalaInput {
 }
 
 function makeRedFlag(id: string, aktif = true, urutan = 1): SnapshotRedFlagInput {
-  return { id, nama: id, pertanyaanAwam: `${id}?`, urutan, aktif };
+  return { id, nama: id, pertanyaanAwam: `${id}?`, kelompok: null, urutan, aktif };
 }
 
 describe('buildSnapshot', () => {

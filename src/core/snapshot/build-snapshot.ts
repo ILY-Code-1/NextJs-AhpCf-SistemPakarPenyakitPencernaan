@@ -33,6 +33,7 @@ export interface SnapshotRedFlagInput {
   readonly id: string;
   readonly nama: string;
   readonly pertanyaanAwam: string;
+  readonly kelompok: string | null;
   readonly urutan: number;
   readonly aktif: boolean;
 }
@@ -45,6 +46,7 @@ export interface SnapshotSkalaCf {
 export interface SnapshotConfig {
   readonly cfPakarMode: CfMode;
   readonly batasUmur: number;
+  readonly umurWaspada: number;
   readonly ambangMinimum: number;
   readonly ambangSelisih: number;
   readonly topN: number;
@@ -53,6 +55,8 @@ export interface SnapshotConfig {
   readonly batasLamaKeluhanHari: number | null;
   readonly teksDisclaimer: string;
   readonly teksTandaBahaya: string;
+  readonly teksPeringatanUmur: string;
+  readonly teksPeringatanLama: string;
 }
 
 export interface BuildSnapshotInput {
@@ -87,6 +91,7 @@ export interface PublishedRedFlag {
   readonly id: string;
   readonly nama: string;
   readonly pertanyaanAwam: string;
+  readonly kelompok: string | null;
   readonly urutan: number;
 }
 
@@ -174,6 +179,7 @@ export function buildSnapshot(input: BuildSnapshotInput): SnapshotOutput {
       id: r.id,
       nama: r.nama,
       pertanyaanAwam: r.pertanyaanAwam,
+      kelompok: r.kelompok,
       urutan: r.urutan,
     }))
     .sort((a, b) => a.urutan - b.urutan);

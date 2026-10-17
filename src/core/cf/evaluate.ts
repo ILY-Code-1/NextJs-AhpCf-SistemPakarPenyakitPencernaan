@@ -56,7 +56,7 @@ export function evaluate(input: EvaluateInput): EvaluateResult {
   const top1 = topList[0]?.persen ?? 0;
   const top2 = topList[1]?.persen;
   const status: EvaluateStatus =
-    top2 !== undefined && top1 - top2 < ambangSelisih ? 'tumpang_tindih' : 'ok';
+    top2 !== undefined && top1 - top2 <= ambangSelisih ? 'tumpang_tindih' : 'ok';
 
   return { status, hasil: topList, allRanked: ranked };
 }

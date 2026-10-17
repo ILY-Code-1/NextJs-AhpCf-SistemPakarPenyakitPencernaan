@@ -42,7 +42,7 @@ service cloud.firestore {
         && d.kbVersion is int && d.kbVersion >= 1
         && d.cfMode in ['A', 'B']
         && d.jawabanGejala is map && d.jawabanGejala.size() <= 60
-        && d.redFlagYa is list && d.redFlagYa.size() <= 20
+        && d.redFlagYa is list && d.redFlagYa.size() <= 30
         && d.adaRedFlag is bool
         && d.hasil is list && d.hasil.size() <= 3
         && (d.hasil.size() == 0 || isHasilItem(d.hasil[0]))

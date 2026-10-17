@@ -13,6 +13,7 @@ import type { RedFlag, RedFlagWithId } from '@/schemas/red-flag';
 export interface RedFlagFormFields {
   readonly nama: string;
   readonly pertanyaanAwam: string;
+  readonly kelompok: string | null;
   readonly aktif: boolean;
 }
 
@@ -57,6 +58,7 @@ export function useAdminRedFlag(): AdminRedFlagListState {
       const payload: RedFlag = {
         nama: fields.nama,
         pertanyaanAwam: fields.pertanyaanAwam,
+        kelompok: fields.kelompok,
         urutan: nextUrutan(items),
         aktif: fields.aktif,
       };
@@ -73,6 +75,7 @@ export function useAdminRedFlag(): AdminRedFlagListState {
       const payload: RedFlag = {
         nama: fields.nama,
         pertanyaanAwam: fields.pertanyaanAwam,
+        kelompok: fields.kelompok,
         urutan: existing.urutan,
         aktif: fields.aktif,
       };

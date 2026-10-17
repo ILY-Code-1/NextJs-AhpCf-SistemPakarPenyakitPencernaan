@@ -5,10 +5,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_AMBANG_MINIMUM,
   DEFAULT_AMBANG_SELISIH,
+  DEFAULT_BATAS_LAMA_KELUHAN_HARI,
   DEFAULT_BATAS_UMUR,
   DEFAULT_CF_MODE,
   DEFAULT_SKALA_CF,
+  DEFAULT_TANYA_LAMA_KELUHAN,
+  DEFAULT_TEKS_DISCLAIMER,
+  DEFAULT_TEKS_PERINGATAN_LAMA,
+  DEFAULT_TEKS_PERINGATAN_UMUR,
+  DEFAULT_TEKS_TANDA_BAHAYA,
   DEFAULT_TOP_N,
+  DEFAULT_UMUR_WASPADA,
 } from '@/core/constants';
 import { buildSnapshot, type SnapshotOutput } from '@/core/snapshot/build-snapshot';
 import { getDb } from '@/lib/firebase/client';
@@ -24,6 +31,7 @@ import type { CfMode, SkalaCfItem } from '@/schemas/shared';
 export interface ConfigFormState {
   readonly cfPakarMode: CfMode;
   readonly batasUmur: number;
+  readonly umurWaspada: number;
   readonly ambangMinimum: number;
   readonly ambangSelisih: number;
   readonly topN: number;
@@ -32,23 +40,24 @@ export interface ConfigFormState {
   readonly batasLamaKeluhanHari: number | null;
   readonly teksDisclaimer: string;
   readonly teksTandaBahaya: string;
+  readonly teksPeringatanUmur: string;
+  readonly teksPeringatanLama: string;
 }
 
 const DEFAULT_FORM: ConfigFormState = {
   cfPakarMode: DEFAULT_CF_MODE,
   batasUmur: DEFAULT_BATAS_UMUR,
+  umurWaspada: DEFAULT_UMUR_WASPADA,
   ambangMinimum: DEFAULT_AMBANG_MINIMUM,
   ambangSelisih: DEFAULT_AMBANG_SELISIH,
   topN: DEFAULT_TOP_N,
   skalaCfUser: DEFAULT_SKALA_CF.map((item) => ({ ...item })),
-  tanyaLamaKeluhan: false,
-  batasLamaKeluhanHari: null,
-  teksDisclaimer:
-    'Gut Analysis Lab memberikan dugaan awal berdasarkan jawaban Anda dan tidak menggantikan ' +
-    'pemeriksaan oleh dokter. Jika keluhan berat, menetap, atau memburuk, segera hubungi tenaga kesehatan.',
-  teksTandaBahaya:
-    'Gejala ini dapat menandakan kondisi yang perlu ditangani segera. Jangan menunggu hasil skrining ' +
-    'untuk mencari pertolongan.',
+  tanyaLamaKeluhan: DEFAULT_TANYA_LAMA_KELUHAN,
+  batasLamaKeluhanHari: DEFAULT_BATAS_LAMA_KELUHAN_HARI,
+  teksDisclaimer: DEFAULT_TEKS_DISCLAIMER,
+  teksTandaBahaya: DEFAULT_TEKS_TANDA_BAHAYA,
+  teksPeringatanUmur: DEFAULT_TEKS_PERINGATAN_UMUR,
+  teksPeringatanLama: DEFAULT_TEKS_PERINGATAN_LAMA,
 };
 
 export interface UseAdminConfigResult {
@@ -83,6 +92,7 @@ export function useAdminConfig(): UseAdminConfigResult {
           setForm({
             cfPakarMode: current.cfPakarMode,
             batasUmur: current.batasUmur,
+            umurWaspada: current.umurWaspada,
             ambangMinimum: current.ambangMinimum,
             ambangSelisih: current.ambangSelisih,
             topN: current.topN,
@@ -91,6 +101,8 @@ export function useAdminConfig(): UseAdminConfigResult {
             batasLamaKeluhanHari: current.batasLamaKeluhanHari,
             teksDisclaimer: current.teksDisclaimer,
             teksTandaBahaya: current.teksTandaBahaya,
+            teksPeringatanUmur: current.teksPeringatanUmur,
+            teksPeringatanLama: current.teksPeringatanLama,
           });
           setKbVersion(current.kbVersion);
         }
@@ -170,12 +182,14 @@ export function useAdminConfig(): UseAdminConfigResult {
           id: r.id,
           nama: r.nama,
           pertanyaanAwam: r.pertanyaanAwam,
+          kelompok: r.kelompok,
           urutan: r.urutan,
           aktif: r.aktif,
         })),
         config: {
           cfPakarMode: form.cfPakarMode,
           batasUmur: form.batasUmur,
+          umurWaspada: form.umurWaspada,
           ambangMinimum: form.ambangMinimum,
           ambangSelisih: form.ambangSelisih,
           topN: form.topN,
@@ -184,6 +198,8 @@ export function useAdminConfig(): UseAdminConfigResult {
           batasLamaKeluhanHari: form.batasLamaKeluhanHari,
           teksDisclaimer: form.teksDisclaimer,
           teksTandaBahaya: form.teksTandaBahaya,
+          teksPeringatanUmur: form.teksPeringatanUmur,
+          teksPeringatanLama: form.teksPeringatanLama,
         },
         version: nextVersion,
         publishedAt: Date.now(),

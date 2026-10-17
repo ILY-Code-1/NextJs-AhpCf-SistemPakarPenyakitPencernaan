@@ -16,11 +16,16 @@ export interface RedFlagDrawerProps {
   readonly onSubmit: (fields: RedFlagFormFields) => Promise<void>;
 }
 
-const EMPTY: RedFlagFormFields = { nama: '', pertanyaanAwam: '', aktif: true };
+const EMPTY: RedFlagFormFields = { nama: '', pertanyaanAwam: '', kelompok: null, aktif: true };
 
 function toFormState(target: RedFlagWithId | null): RedFlagFormFields {
   if (!target) return EMPTY;
-  return { nama: target.nama, pertanyaanAwam: target.pertanyaanAwam, aktif: target.aktif };
+  return {
+    nama: target.nama,
+    pertanyaanAwam: target.pertanyaanAwam,
+    kelompok: target.kelompok,
+    aktif: target.aktif,
+  };
 }
 
 export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawerProps) {
@@ -51,6 +56,7 @@ export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawer
       await onSubmit({
         nama: state.nama.trim(),
         pertanyaanAwam: state.pertanyaanAwam.trim(),
+        kelompok: state.kelompok?.trim() ? state.kelompok.trim() : null,
         aktif: state.aktif,
       });
       onClose();

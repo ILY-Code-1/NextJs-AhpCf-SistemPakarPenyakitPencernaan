@@ -20,7 +20,7 @@ export const konsultasiCreateSchema = z.object({
   kbVersion: z.number().int().min(1),
   cfMode: cfModeSchema,
   jawabanGejala: z.record(z.string().min(1).max(60), z.number().min(0).max(1)),
-  redFlagYa: z.array(z.string().min(1).max(60)).max(20),
+  redFlagYa: z.array(z.string().min(1).max(60)).max(30),
   adaRedFlag: z.boolean(),
   hasil: z.array(konsultasiHasilItemSchema).max(3),
   status: konsultasiStatusSchema,

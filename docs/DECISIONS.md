@@ -1,6 +1,6 @@
 # Technical decisions log
 
-Catatan keputusan teknis kecil yang tidak muat di `plan/plan.md`. Tiap keputusan: tanggal, konteks,
+Catatan keputusan teknis kecil yang tidak muat di `plan/plan.md` (atau `plan/plan V1.1.md`). Tiap keputusan: tanggal, konteks,
 pilihan, alasan. Tulis ringkas; detail panjang di plan atau PR.
 
 ## 2026-10-11 — Step 0: versi paket terpilih
@@ -268,3 +268,30 @@ Util `toDate(value)` ditambahkan di `src/lib/format.ts`. Mendukung Date, Firesto
 Alih-alih paginator numerik, dipakai pola progresif: tombol "Muat 20 lagi" menambah 20
 dokumen ke list yang sudah tampil. Alasan: Firestore query cursor hanya mendukung
 forward paging murah (tanpa count total). Jumlah tampilan ditampilkan di kaki tabel.
+
+## 2026-10-15 — Step P1: adopt plan v1.1 — core, schema, defaults, rules
+
+Plan v1.1 memperkenalkan ambang baru (minimum 40, selisih 4 inklusif), peringatan umur
+(`umurWaspada` default 50) + lama keluhan (`batasLamaKeluhanHari` default 7), label skala
+frekuensi, kelompok tanda bahaya, dan `redFlagYa.size() <= 30`. Perubahan di P1:
+
+- `src/core/constants.ts`: default angka naik ke v1.1; label skala CF ke frekuensi
+  ("Tidak pernah", "Jarang", "Kadang", "Sering", "Selalu"); tambah konstanta teks default
+  (`DEFAULT_TEKS_DISCLAIMER`, `TANDA_BAHAYA`, `PERINGATAN_UMUR`, `PERINGATAN_LAMA`).
+- `src/core/cf/evaluate.ts`: ganti `<` ke `<=` untuk tumpang_tindih sehingga selisih tepat
+  = ambangSelisih dianggap tumpang tindih (plan §7.2). Logika belum_cukup `every < min`
+  dipertahankan (ekuivalen `p1 < min` untuk hasil rank-sorted).
+- `src/core/cf/warnings.ts` (baru): `computePeringatan` sebagai fungsi murni testable
+  (predicate `umur >= umurWaspada` dan `lamaKeluhanHari >= batasLamaKeluhanHari`).
+  Peringatan **tidak masuk rumus CF** — hanya tampil di UI/PDF.
+- Schemas: `config/app` + `kb/current.config` + `red_flag` tambah field baru;
+  `konsultasi.redFlagYa.max(30)`. Snapshot types ikut diperbarui.
+- `firestore.rules`: `d.redFlagYa.size() <= 30`.
+- `useAdminConfig`: default form state v1.1; form state menyimpan field baru dari KB saat
+  load, kirim saat save/publish. **Input UI untuk field baru belum ditambahkan** — jadwal
+  P3 (card updates).
+- `useAdminRedFlag` + `RedFlagDrawer`: form state punya `kelompok: string | null`
+  (default null). **Input kelompok di UI akan ditambahkan di P3.**
+
+Backwards compat: dokumen `config/app` lama tanpa field baru akan GAGAL zod parse. Dev yang
+sudah save config lama perlu save ulang (nilai default akan diisi otomatis).
