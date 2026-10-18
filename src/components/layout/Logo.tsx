@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { cn } from '@/lib/cn';
 
 export interface LogoProps {
@@ -8,9 +9,9 @@ export interface LogoProps {
 }
 
 const sizes = {
-  sm: { box: 'h-7 w-7 text-sm', label: 'text-base' },
-  md: { box: 'h-9 w-9 text-base', label: 'text-body-strong' },
-  lg: { box: 'h-11 w-11 text-lg', label: 'text-subtitle' },
+  sm: { box: 'h-7 w-7', px: 28, label: 'text-base' },
+  md: { box: 'h-9 w-9', px: 36, label: 'text-body-strong' },
+  lg: { box: 'h-11 w-11', px: 44, label: 'text-subtitle' },
 } as const;
 
 export function Logo({
@@ -23,15 +24,15 @@ export function Logo({
   const labelColor = tone === 'dark' ? 'text-white' : 'text-primary-900';
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
-      <span
+      <Image
+        src="/logo.png"
+        alt=""
         aria-hidden="true"
-        className={cn(
-          'inline-flex items-center justify-center rounded-control bg-primary-700 font-semibold text-white',
-          s.box,
-        )}
-      >
-        G
-      </span>
+        width={s.px}
+        height={s.px}
+        priority
+        className={cn('rounded-control', s.box)}
+      />
       {withLabel ? (
         <span className={cn('font-semibold', s.label, labelColor)}>Gut Analysis Lab</span>
       ) : null}

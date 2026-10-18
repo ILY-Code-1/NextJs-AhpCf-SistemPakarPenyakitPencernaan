@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { LOGO_PNG_DATA_URL } from './logo-data';
 import type { ReportModel } from './report-model';
 
 const PRIMARY_700: [number, number, number] = [15, 118, 110];
@@ -25,12 +26,7 @@ export function buildReport(model: ReportModel): jsPDF {
   let y = MARGIN;
 
   // === Header: logo + title + ID ===
-  doc.setFillColor(...PRIMARY_700);
-  doc.roundedRect(MARGIN, y, 9, 9, 1.5, 1.5, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.text('G', MARGIN + 4.5, y + 6.4, { align: 'center' });
+  doc.addImage(LOGO_PNG_DATA_URL, 'PNG', MARGIN, y, 9, 9);
 
   doc.setTextColor(...PRIMARY_900);
   doc.setFontSize(13);

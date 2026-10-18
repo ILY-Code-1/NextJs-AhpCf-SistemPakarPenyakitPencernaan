@@ -1,32 +1,11 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Clock3, FileText, HeartPulse, ShieldCheck, Stethoscope } from 'lucide-react';
+import { ArrowRight, Clock3, FileText, ShieldCheck } from 'lucide-react';
 import { Banner } from '@/components/ui/Banner';
 import { Card } from '@/components/ui/Card';
 import { PublicFooter } from '@/components/layout/PublicFooter';
 import { PublicHeader } from '@/components/layout/PublicHeader';
-
-const SAMPLE_PENYAKIT = [
-  {
-    nama: 'Penyakit A',
-    deskripsi:
-      'Gangguan pada lambung yang umumnya ditandai rasa perih di ulu hati, mual, dan perut terasa penuh.',
-  },
-  {
-    nama: 'Penyakit B',
-    deskripsi:
-      'Peradangan saluran cerna yang sering muncul bersama diare, kram perut, dan badan terasa lemas.',
-  },
-  {
-    nama: 'Penyakit C',
-    deskripsi:
-      'Naiknya asam lambung ke kerongkongan yang menimbulkan rasa panas di dada dan mulut terasa asam.',
-  },
-  {
-    nama: 'Penyakit D',
-    deskripsi:
-      'Gangguan gerak usus yang membuat buang air besar menjadi sulit, jarang, atau tidak teratur.',
-  },
-] as const;
+import { KenaliPenyakitSection } from '@/features/landing/KenaliPenyakitSection';
 
 const STEPS = [
   { title: 'Isi data diri', description: 'Masukkan umur dan jenis kelamin. Tidak perlu nama atau akun.' },
@@ -65,44 +44,19 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
-          <div
-            aria-hidden="true"
-            className="relative mx-auto flex aspect-square w-full max-w-md items-center justify-center rounded-card border border-border bg-surface shadow-[0_4px_16px_rgba(19,78,74,0.08)]"
-          >
-            <div className="flex h-40 w-40 items-center justify-center rounded-full bg-primary-50 text-primary-700">
-              <Stethoscope className="h-20 w-20" strokeWidth={1.5} />
-            </div>
-            <span className="absolute bottom-6 right-6 inline-flex items-center gap-2 rounded-control bg-primary-900 px-3 py-1.5 text-caption-strong text-white">
-              <HeartPulse className="h-4 w-4" strokeWidth={1.75} />
-              AHP + Certainty Factor
-            </span>
+          <div className="relative mx-auto w-full max-w-md">
+            <Image
+              src="/hero.png"
+              alt="Ilustrasi skrining pencernaan"
+              width={1161}
+              height={1161}
+              priority
+              className="h-auto w-full"
+            />
           </div>
         </section>
 
-        <section id="penyakit" className="bg-surface py-14">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6">
-            <div className="flex flex-col gap-2">
-              <h2 className="text-subtitle text-primary-900">Kenali Penyakit Pencernaan</h2>
-              <p className="text-base text-text-muted">
-                Contoh penyakit yang dapat dikenali sistem.
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {SAMPLE_PENYAKIT.map((item) => (
-                <Card key={item.nama} padding="md">
-                  <div
-                    aria-hidden="true"
-                    className="mb-3 flex h-24 items-center justify-center rounded-control bg-primary-50 text-primary-700"
-                  >
-                    <Stethoscope className="h-8 w-8" strokeWidth={1.75} />
-                  </div>
-                  <h3 className="text-body-strong text-primary-900">{item.nama}</h3>
-                  <p className="mt-1 text-caption text-text-muted">{item.deskripsi}</p>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
+        <KenaliPenyakitSection />
 
         <section id="cara-menggunakan" className="py-14">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6">

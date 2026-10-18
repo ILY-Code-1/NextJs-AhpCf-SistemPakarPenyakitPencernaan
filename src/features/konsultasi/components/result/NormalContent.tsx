@@ -1,9 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import { Lightbulb } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { getPenyakitIllustrasi } from '@/features/penyakit/illustrasi';
 import type { ReportHasilItem } from '@/pdf/report-model';
 import { cn } from '@/lib/cn';
 
@@ -15,6 +17,7 @@ export function NormalContent({ hasil }: NormalContentProps) {
   const top1 = hasil[0];
   const rest = hasil.slice(1);
   if (!top1) return null;
+  const top1Ilustrasi = getPenyakitIllustrasi(top1.penyakitId, top1.penyakitNama);
   return (
     <>
       <Card padding="lg" className="flex flex-col gap-4">
@@ -22,11 +25,27 @@ export function NormalContent({ hasil }: NormalContentProps) {
           <Badge tone="info">Peringkat 1</Badge>
           <span className="text-caption text-text-muted">Dugaan paling sesuai</span>
         </div>
-        <h2 className="text-title text-primary-900">{top1.penyakitNama}</h2>
-        <p className="text-body-strong text-primary-900">
-          Tingkat keyakinan sistem: {Math.round(top1.persen)}%
-        </p>
-        <ProgressBar value={top1.persen} />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          {top1Ilustrasi ? (
+            <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-control bg-primary-50">
+              <Image
+                src={top1Ilustrasi}
+                alt=""
+                aria-hidden="true"
+                width={112}
+                height={112}
+                className="h-24 w-24 object-contain"
+              />
+            </div>
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <h2 className="text-title text-primary-900">{top1.penyakitNama}</h2>
+            <p className="text-body-strong text-primary-900">
+              Tingkat keyakinan sistem: {Math.round(top1.persen)}%
+            </p>
+            <ProgressBar value={top1.persen} />
+          </div>
+        </div>
         {top1.deskripsi ? (
           <p className="text-base text-text-muted">{top1.deskripsi}</p>
         ) : null}

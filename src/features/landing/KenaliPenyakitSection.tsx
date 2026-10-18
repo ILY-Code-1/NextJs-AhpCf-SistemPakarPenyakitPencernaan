@@ -1,0 +1,61 @@
+'use client';
+
+import Image from 'next/image';
+import { Stethoscope } from 'lucide-react';
+import { Card } from '@/components/ui/Card';
+import { useKnowledgeBase } from '@/features/konsultasi/hooks/useKnowledgeBase';
+import { getPenyakitIllustrasi } from '@/features/penyakit/illustrasi';
+
+export function KenaliPenyakitSection() {
+  const { status, kb } = useKnowledgeBase();
+
+  if (status !== 'ready' || !kb || kb.penyakit.length === 0) {
+    return null;
+  }
+
+  const penyakit = [...kb.penyakit].sort((a, b) => a.urutan - b.urutan);
+
+  return (
+    <section id="penyakit" className="bg-surface py-14">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-subtitle text-primary-900">Kenali Penyakit Pencernaan</h2>
+          <p className="text-base text-text-muted">
+            Daftar penyakit yang dapat dikenali sistem saat ini.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {penyakit.map((p) => {
+            const ilustrasi = getPenyakitIllustrasi(p.id, p.nama);
+            return (
+              <Card key={p.id} padding="md" className="flex flex-col">
+                <div className="mb-3 flex h-28 items-center justify-center overflow-hidden rounded-control bg-primary-50">
+                  {ilustrasi ? (
+                    <Image
+                      src={ilustrasi}
+                      alt=""
+                      aria-hidden="true"
+                      width={112}
+                      height={112}
+                      className="h-24 w-24 object-contain"
+                    />
+                  ) : (
+                    <Stethoscope
+                      className="h-10 w-10 text-primary-700"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+                <h3 className="text-body-strong text-primary-900">{p.nama}</h3>
+                {p.deskripsi ? (
+                  <p className="mt-1 line-clamp-3 text-caption text-text-muted">{p.deskripsi}</p>
+                ) : null}
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

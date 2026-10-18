@@ -350,3 +350,31 @@ Tidak ada perubahan Firestore Rules atau schema di P2+P3; semua sudah diset di P
 Tidak menulis test e2e karena skala tugas akhir kecil; alur publik + admin sudah dicakup
 oleh unit tests core (CF ambang, warnings) + rules tests (23 skenario anonim/admin/non-admin)
 + aggregate tests (8 skenario insight). Audit manual kosong/error state cukup di dev server.
+
+## 2026-10-18 — Aset visual: logo, hero, ilustrasi penyakit
+
+- `Logo` komponen beralih dari kotak huruf "G" (CSS) ke `next/image` yang me-load `/logo.png`.
+  Ukuran mengikuti preset `sm|md|lg` sebelumnya. Props `tone` kini hanya memengaruhi warna
+  teks label (gambar sudah membawa background sendiri).
+- Site icon dipindah ke `src/app/icon.png` (copy dari `public/logo.png`). File `favicon.ico`
+  lama dihapus — Next.js App Router memilih `icon.png` tanpa perlu metadata manual.
+- Hero landing memakai `public/hero.png` menggantikan kartu kosong + ikon stetoskop
+  placeholder. Dibungkus `next/image` + `priority` karena di atas lipatan.
+- Section "Kenali Penyakit Pencernaan" di landing kini mengambil daftar dari `kb/current`
+  via `useKnowledgeBase` (section baru `KenaliPenyakitSection` sebagai client component).
+  Section disembunyikan ketika KB belum terbit, menggantikan placeholder "Penyakit A/B/C/D"
+  yang sebelumnya statis. Ini merealisasikan rencana DECISIONS 2026-10-14 Step 5.
+- Pemetaan `penyakit → file ilustrasi` di `src/features/penyakit/illustrasi.ts`:
+  prioritas pakai id Firestore (`p-diare-akut`, `p-maag`, dst.), fallback keyword pada
+  `nama`. Penyakit tanpa padanan mengembalikan `null` dan UI fallback ke ikon
+  `Stethoscope`. Pemetaan ini kosmetik UI, bukan data medis — plan §1.8 tidak dilanggar
+  (tidak menanam nama penyakit sebagai domain data; aman diubah/dihapus kapan saja).
+  Alternatif v1.2 bila admin ingin kustom per penyakit: tambah field opsional `ilustrasiUrl`
+  di schema `penyakit`.
+- Hasil konsultasi: `NormalContent` menambah thumbnail ilustrasi di kartu peringkat 1
+  (flex row di layar ≥sm, stacked di mobile). `TumpangTindihContent` dibiarkan tanpa
+  ilustrasi karena dua kartu setara — gambar justru akan membingungkan.
+- PDF: `build-report.ts` memakai `doc.addImage(LOGO_PNG_DATA_URL, 'PNG', ...)` menggantikan
+  kotak G yang digambar sebelumnya. Base64 inline di `src/pdf/logo-data.ts` (~10 KB) agar
+  pembuatan PDF tetap sinkron tanpa fetch runtime; perbarui lewat
+  `base64 -w 0 public/logo.png` bila logo berubah.
