@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff, Lock, Mail, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -46,7 +47,14 @@ export default function AdminLoginPage() {
         : localError ?? error;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-primary-50 px-6 py-10">
+    <main className="relative flex min-h-screen items-center justify-center bg-primary-50 px-6 py-10">
+      <Link
+        href="/"
+        className="absolute left-6 top-6 inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-caption-strong text-primary-700 transition-colors hover:bg-primary-50 hover:text-primary-900"
+      >
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+        Kembali ke beranda
+      </Link>
       <Card padding="lg" className="w-full max-w-sm">
         <div className="flex flex-col gap-5">
           <Logo size="md" />

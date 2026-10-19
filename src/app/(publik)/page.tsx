@@ -18,8 +18,8 @@ export default function LandingPage() {
     <>
       <PublicHeader variant="full" />
       <main className="flex-1">
-        <section className="mx-auto grid max-w-6xl gap-10 px-6 py-14 lg:grid-cols-[1.1fr,0.9fr] lg:items-center">
-          <div className="flex flex-col gap-5">
+        <section className="mx-auto grid max-w-6xl gap-10 px-6 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="order-1 flex flex-col gap-5">
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-primary-50 px-3 py-1 text-caption-strong text-primary-700">
               <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
               Skrining awal · Tanpa akun
@@ -44,7 +44,7 @@ export default function LandingPage() {
               </p>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-md">
+          <div className="order-2 mx-auto w-full max-w-md lg:ml-auto lg:mr-0">
             <Image
               src="/hero.png"
               alt="Ilustrasi skrining pencernaan"
