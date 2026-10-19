@@ -6,14 +6,54 @@ import { Card } from '@/components/ui/Card';
 import { useKnowledgeBase } from '@/features/konsultasi/hooks/useKnowledgeBase';
 import { getPenyakitIllustrasi } from '@/features/penyakit/illustrasi';
 
+interface KartuPenyakit {
+  readonly id: string;
+  readonly nama: string;
+  readonly deskripsi: string;
+}
+
+const FALLBACK: readonly KartuPenyakit[] = [
+  {
+    id: 'p-diare-akut',
+    nama: 'Diare akut',
+    deskripsi: 'Buang air besar cair lebih sering dari biasanya dengan onset baru.',
+  },
+  {
+    id: 'p-maag',
+    nama: 'Maag',
+    deskripsi: 'Nyeri atau tidak nyaman di perut bagian atas (dispepsia).',
+  },
+  {
+    id: 'p-gastritis',
+    nama: 'Gastritis',
+    deskripsi: 'Peradangan lapisan lambung; dipastikan lewat pemeriksaan.',
+  },
+  {
+    id: 'p-gerd',
+    nama: 'GERD',
+    deskripsi: 'Asam lambung naik ke kerongkongan, kadang disertai rasa panas di dada.',
+  },
+  {
+    id: 'p-tifoid',
+    nama: 'Demam tifoid',
+    deskripsi: 'Infeksi bakteri dengan demam yang naik bertahap.',
+  },
+  {
+    id: 'p-hemoroid',
+    nama: 'Hemoroid',
+    deskripsi: 'Pembengkakan pembuluh darah di sekitar atau dalam anus.',
+  },
+];
+
 export function KenaliPenyakitSection() {
   const { status, kb } = useKnowledgeBase();
 
-  if (status !== 'ready' || !kb || kb.penyakit.length === 0) {
-    return null;
-  }
-
-  const penyakit = [...kb.penyakit].sort((a, b) => a.urutan - b.urutan);
+  const kartu: readonly KartuPenyakit[] =
+    status === 'ready' && kb && kb.penyakit.length > 0
+      ? [...kb.penyakit]
+          .sort((a, b) => a.urutan - b.urutan)
+          .map((p) => ({ id: p.id, nama: p.nama, deskripsi: p.deskripsi }))
+      : FALLBACK;
 
   return (
     <section id="penyakit" className="bg-surface py-14">
@@ -21,11 +61,11 @@ export function KenaliPenyakitSection() {
         <div className="flex flex-col gap-2">
           <h2 className="text-subtitle text-primary-900">Kenali Penyakit Pencernaan</h2>
           <p className="text-base text-text-muted">
-            Daftar penyakit yang dapat dikenali sistem saat ini.
+            Daftar penyakit yang dapat dikenali sistem.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {penyakit.map((p) => {
+          {kartu.map((p) => {
             const ilustrasi = getPenyakitIllustrasi(p.id, p.nama);
             return (
               <Card key={p.id} padding="md" className="flex flex-col">

@@ -378,3 +378,24 @@ oleh unit tests core (CF ambang, warnings) + rules tests (23 skenario anonim/adm
   kotak G yang digambar sebelumnya. Base64 inline di `src/pdf/logo-data.ts` (~10 KB) agar
   pembuatan PDF tetap sinkron tanpa fetch runtime; perbarui lewat
   `base64 -w 0 public/logo.png` bila logo berubah.
+
+## 2026-10-19 — Fallback statis section penyakit, sidebar mobile, konfirmasi logout
+
+- `KenaliPenyakitSection` kini punya fallback statis 6 kartu (nama & deskripsi mengikuti
+  plan v1.1 §14.1) bila `kb/current` belum terbit. Sebelumnya section disembunyikan,
+  menyebabkan landing kosong di dev yang belum publish KB. Jika KB sudah terbit, data
+  tetap dibaca dari sana (urutan + nama + deskripsi dapat berbeda sesuai edit admin).
+  Nama fallback = nama di seed data; bila admin merubah nama lewat UI, kartu kb-ready
+  akan menang. Fallback **tidak** dipakai untuk perhitungan — hanya tampilan landing.
+- Dependensi baru: **`sweetalert2` ^11.14.5** (~45 KB gzipped). Dipakai untuk dialog
+  konfirmasi sebelum logout admin. Dicatat di sini sesuai plan §5. Pemasangan: user
+  menjalankan `npm install` setelah pull perubahan ini.
+- `confirmSignOut()` di `src/features/admin/auth/confirm-sign-out.ts` memanggil
+  `Swal.fire` dengan tombol "Keluar" (merah #B91C1C) dan "Batal" (abu #475569);
+  reverse buttons + focus cancel agar tidak sengaja terklik.
+- Tombol "Keluar" di `AdminSidebar` kini bergaya `bg-danger` (merah) alih-alih tombol
+  teks transparan — alasannya memperjelas aksi destruktif.
+- `AdminSidebar` kini berperilaku drawer di layar <lg: default tersembunyi, buka via
+  burger (`Menu` icon) di `AdminTopbar`, tutup lewat overlay/tombol X/klik link.
+  Di layar lg+ sidebar statis seperti sebelumnya (via `lg:static lg:translate-x-0`).
+  State `mobileOpen` ada di `AdminShell`.
