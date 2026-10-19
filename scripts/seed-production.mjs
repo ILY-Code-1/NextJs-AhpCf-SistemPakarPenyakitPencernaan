@@ -43,7 +43,7 @@ async function loadEnvLocal() {
         .replace(/^"(.*)"$/, '$1');
       if (!(key in process.env)) process.env[key] = value;
     }
-  } catch (err) {
+  } catch {
     console.warn('[seed] .env.local tidak ditemukan — pastikan env vars sudah di-set manual.');
   }
 }
