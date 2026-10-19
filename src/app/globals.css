@@ -44,6 +44,12 @@
   --text-caption-strong: 0.8125rem;
   --text-caption-strong--line-height: 1.125rem;
   --text-caption-strong--font-weight: 600;
+
+  --animate-fade-up: gal-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: gal-fade-in 0.6s ease-out both;
+  --animate-fade-in-right: gal-fade-in-right 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: gal-float 5s ease-in-out infinite;
+  --animate-blob: gal-blob 14s ease-in-out infinite;
 }
 
 :root {
@@ -60,4 +66,35 @@ body {
 *:focus-visible {
   outline: 2px solid var(--color-primary-700);
   outline-offset: 2px;
+}
+
+@keyframes gal-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes gal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gal-fade-in-right {
+  from { opacity: 0; transform: translateX(32px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes gal-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes gal-blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(20px, -20px) scale(1.05); }
+  66% { transform: translate(-15px, 15px) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
