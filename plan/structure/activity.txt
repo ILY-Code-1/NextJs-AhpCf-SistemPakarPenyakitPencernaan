@@ -1,0 +1,234 @@
+' == Activity: UC-01 Melakukan Skrining Konsultasi ==
+@startuml ActUC01_MelakukanSkriningKonsultasi
+|Pengguna|
+start
+:Buka halaman beranda Gut Analysis Lab;
+:Klik "Mulai Konsultasi" lalu isi umur,
+jenis kelamin, dan lama keluhan;
+|Sistem|
+if (Umur >= batas umur?) then ([ya])
+  |Pengguna|
+  :Jawab pertanyaan tanda bahaya;
+  :Jawab setiap gejala pada skala CF;
+  |Sistem|
+  :Hitung CF kombinasi tiap penyakit
+  dan peringkat Top-N;
+  :Simpan konsultasi anonim ke Firestore;
+  |Pengguna|
+  :Lihat halaman hasil (dugaan + saran);
+else ([tidak])
+  |Sistem|
+  :Tampilkan pesan "khusus pengguna dewasa";
+endif
+stop
+@enduml
+
+' == Activity: UC-02 Mengunduh Laporan PDF Hasil ==
+@startuml ActUC02_MengunduhLaporanPDF
+|Pengguna|
+start
+:Berada di halaman Hasil Konsultasi;
+:Klik tombol "Unduh PDF";
+|Sistem|
+:Bangun model laporan dari jawaban + hasil;
+:Render dokumen PDF menggunakan jsPDF;
+:Kirim berkas PDF ke peramban;
+|Pengguna|
+:Simpan berkas PDF ke perangkat;
+stop
+@enduml
+
+' == Activity: UC-03 Masuk Panel Admin ==
+@startuml ActUC03_MasukPanelAdmin
+|Admin|
+start
+:Buka halaman /admin/login;
+:Masukkan email dan kata sandi;
+|Sistem|
+:Autentikasi via Firebase Auth;
+if (Kredensial valid?) then ([ya])
+  :Baca dokumen admins/{uid};
+  if (Terdaftar & aktif?) then ([ya])
+    :Arahkan ke dashboard admin;
+    |Admin|
+    :Mulai memakai panel admin;
+  else ([tidak])
+    :Tolak akses, tampilkan pesan;
+  endif
+else ([tidak])
+  :Tampilkan pesan "email/sandi salah";
+endif
+stop
+@enduml
+
+' == Activity: UC-04 Kelola Data Gejala ==
+@startuml ActUC04_KelolaDataGejala
+|Admin|
+start
+:Buka menu Gejala;
+:Pilih aksi (tambah/edit/aktifkan);
+if (Aksi?) then ([tambah/edit])
+  :Isi kode, nama, pertanyaan awam, kelompok;
+  |Sistem|
+  :Validasi dengan skema Zod gejala;
+  :Simpan ke koleksi gejala di Firestore;
+else ([toggle aktif])
+  |Sistem|
+  :Perbarui field aktif pada dokumen gejala;
+endif
+|Admin|
+:Lihat daftar gejala terbaru;
+stop
+@enduml
+
+' == Activity: UC-05 Kelola Data Penyakit ==
+@startuml ActUC05_KelolaDataPenyakit
+|Admin|
+start
+:Buka menu Penyakit;
+:Pilih tambah atau edit penyakit;
+:Isi nama, deskripsi, saran, catatan hasil;
+|Sistem|
+:Validasi skema Zod penyakit;
+:Simpan dokumen penyakit (ahpStatus = belum_diisi/kedaluwarsa);
+|Admin|
+:Lanjut ke Relasi atau Matriks AHP
+untuk melengkapi;
+stop
+@enduml
+
+' == Activity: UC-06 Kelola Tanda Bahaya ==
+@startuml ActUC06_KelolaTandaBahaya
+|Admin|
+start
+:Buka menu Tanda Bahaya;
+:Pilih tambah/edit/non-aktifkan;
+:Isi nama, pertanyaan awam, kelompok;
+|Sistem|
+:Validasi skema Zod red_flag;
+:Simpan ke koleksi red_flag;
+|Admin|
+:Lihat daftar tanda bahaya terbaru;
+stop
+@enduml
+
+' == Activity: UC-07 Kelola Relasi Penyakit-Gejala ==
+@startuml ActUC07_KelolaRelasiPenyakitGejala
+|Admin|
+start
+:Buka menu Relasi;
+:Pilih penyakit yang akan dikelola;
+:Centang daftar gejala pencirinya;
+|Sistem|
+if (Jumlah gejala 2..10?) then ([ya])
+  :Simpan daftar gejalaId pada penyakit;
+  :Tandai ahpStatus = kedaluwarsa;
+else ([tidak])
+  :Tampilkan peringatan jumlah tidak valid;
+endif
+|Admin|
+:Diminta mengisi ulang Matriks AHP;
+stop
+@enduml
+
+' == Activity: UC-08 Menghitung Matriks AHP ==
+@startuml ActUC08_MenghitungMatriksAHP
+|Admin|
+start
+:Buka menu Matriks AHP;
+:Pilih penyakit;
+:Isi nilai Saaty untuk setiap pasangan gejala;
+|Sistem|
+:Bangun matriks perbandingan;
+:Hitung bobot prioritas, lambdaMax, CI, CR;
+if (CR <= 0,1?) then ([konsisten])
+  |Admin|
+  :Klik "Publikasikan bobot";
+  |Sistem|
+  :Simpan ahp/{penyakitId} (bobot);
+  :Set ahpStatus = konsisten;
+else ([tidak konsisten])
+  |Sistem|
+  :Tandai pasangan terburuk & tawarkan draft;
+endif
+stop
+@enduml
+
+' == Activity: UC-09 Mengatur Konfigurasi Sistem ==
+@startuml ActUC09_MengaturKonfigurasiSistem
+|Admin|
+start
+:Buka menu Konfigurasi;
+:Ubah mode CF, batas umur, ambang,
+skala CF pengguna, dan teks sistem;
+|Sistem|
+:Validasi batas tiap field;
+if (Semua valid?) then ([ya])
+  :Simpan ke config/app;
+else ([tidak])
+  :Tampilkan pesan kesalahan field;
+endif
+|Admin|
+:Lihat ringkasan konfigurasi tersimpan;
+stop
+@enduml
+
+' == Activity: UC-10 Memublikasikan Basis Pengetahuan ==
+@startuml ActUC10_MemublikasikanBasisPengetahuan
+|Admin|
+start
+:Buka menu Konfigurasi/Publikasi;
+:Klik "Publikasikan basis pengetahuan";
+|Sistem|
+:Baca penyakit, gejala, red_flag, config terbaru;
+:Bangun snapshot (buildSnapshot) dengan
+skipping penyakit non-konsisten/kedaluwarsa;
+if (Snapshot valid?) then ([ya])
+  :Naikkan kbVersion;
+  :Tulis kb/current dengan snapshot;
+  :Perbarui kbVersion di config/app;
+  |Admin|
+  :Tampilkan status versi terbaru;
+else ([tidak])
+  |Sistem|
+  :Batalkan publikasi & tampilkan sebab;
+endif
+stop
+@enduml
+
+' == Activity: UC-11 Mencatat Diagnosis Dokter pada Riwayat ==
+@startuml ActUC11_MencatatDiagnosisDokter
+|Admin|
+start
+:Buka menu Riwayat Konsultasi;
+:Pilih baris konsultasi;
+:Buka drawer detail;
+:Isi "diagnosisDokter" ringkas;
+|Sistem|
+:Validasi panjang teks diagnosis;
+:Perbarui field diagnosisDokter
+pada konsultasi/{id};
+|Admin|
+:Lihat label diagnosis tersimpan;
+stop
+@enduml
+
+' == Activity: UC-12 Melihat Laporan Insight Konsultasi ==
+@startuml ActUC12_MelihatLaporanInsight
+|Admin|
+start
+:Buka menu Laporan Insight;
+|Sistem|
+:Ambil koleksi konsultasi;
+:Agregasi KPI, rasio JK, kelompok umur,
+distribusi penyakit, dan tren mingguan;
+:Render chart dan daftar;
+|Admin|
+if (Perlu arsip?) then ([ya])
+  :Klik "Unduh CSV";
+  |Sistem|
+  :Bangun berkas CSV & kirim unduhan;
+else ([tidak])
+endif
+stop
+@enduml

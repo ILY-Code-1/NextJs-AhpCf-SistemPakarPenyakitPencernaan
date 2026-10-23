@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pengujian Blackbox · Gut Analysis Lab</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #0f172a; }
+      h1 { color: #0f766e; }
+      h2 { color: #134e4a; margin-top: 32px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 13px; }
+      th, td { border: 1px solid #e2e8f0; padding: 8px 10px; vertical-align: top; }
+      th { background: #f0fdfa; color: #134e4a; }
+      td.center { text-align: center; }
+      td.pass { color: #047857; font-weight: 600; }
+      td.fail { color: #b91c1c; font-weight: 600; }
+      .meta { color: #64748b; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Pengujian Blackbox · Gut Analysis Lab</h1>
+    <p class="meta">
+      Pengujian mengacu pada 12 use case (UC-01..UC-12). Setiap use case memiliki minimal
+      satu skenario sukses dan satu skenario gagal.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Deskripsi Pengujian</th>
+          <th>Langkah Uji</th>
+          <th>Data Uji</th>
+          <th>Hasil yang Diharapkan</th>
+          <th>Hasil Pengujian</th>
+          <th>Status</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>UC-01 Konsultasi lengkap sampai hasil (sukses)</td>
+          <td>1) Buka halaman beranda<br>2) Klik "Mulai Konsultasi"<br>3) Isi umur 30, JK Perempuan, lama keluhan 2<br>4) Jawab semua tanda bahaya "Tidak"<br>5) Isi beberapa gejala di skala "Kadang/Sering"<br>6) Klik "Lihat Hasil"</td>
+          <td>umur=30, JK=P, lamaKeluhan=2, jawabanGejala={G01:0.6, G02:0.8}, redFlagYa=[]</td>
+          <td>Halaman hasil muncul dengan dugaan Top-N (mis. Gastritis 71%) dan konsultasi tersimpan ke koleksi konsultasi.</td>
+          <td>Halaman hasil tampil dan dokumen konsultasi/{autoId} terbentuk.</td>
+          <td class="center pass">Pass</td>
+          <td>Hasil anonim tanpa nama; disclaimer tampil.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>UC-01 Umur di bawah batas minimum (gagal)</td>
+          <td>1) Isi umur di bawah batasUmur<br>2) Klik "Lanjut"</td>
+          <td>umur=15, batasUmur=18</td>
+          <td>Sistem menampilkan pesan "khusus pengguna dewasa, silakan konsultasi ke dokter/puskesmas" dan wizard tidak dilanjutkan.</td>
+          <td>Pesan pembatasan tampil, tombol "Ubah umur" tersedia.</td>
+          <td class="center pass">Pass</td>
+          <td>Blokir wizard sebelum menyimpan.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>UC-02 Unduh laporan PDF (sukses)</td>
+          <td>1) Pada halaman hasil, klik "Unduh PDF"</td>
+          <td>Hasil konsultasi dengan Top-3 penyakit terisi</td>
+          <td>Browser mengunduh berkas PDF berisi identitas anonim, jawaban, dan dugaan Top-N.</td>
+          <td>Berkas PDF tersimpan.</td>
+          <td class="center pass">Pass</td>
+          <td>Memakai jsPDF + autoTable.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>UC-02 Unduh PDF sebelum hasil siap (gagal)</td>
+          <td>1) Buka /konsultasi/hasil dengan state kosong<br>2) Klik "Unduh PDF"</td>
+          <td>jawabanGejala kosong, state belum terhidrasi</td>
+          <td>Tombol "Unduh PDF" tidak berfungsi karena model laporan null; pengguna diarahkan kembali ke data-diri.</td>
+          <td>Redirect ke /konsultasi/data-diri; tidak ada berkas PDF terbentuk.</td>
+          <td class="center pass">Pass</td>
+          <td>Guard model === null.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>UC-03 Login admin dengan kredensial benar (sukses)</td>
+          <td>1) Buka /admin/login<br>2) Isi email dan password admin aktif<br>3) Klik "Masuk"</td>
+          <td>email terdaftar di admins/{uid}, aktif=true</td>
+          <td>Redirect ke /admin/dashboard dan sidebar panel admin tersedia.</td>
+          <td>Panel dashboard tampil.</td>
+          <td class="center pass">Pass</td>
+          <td>Status AdminAuth = ready.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>UC-03 Login dengan kredensial salah (gagal)</td>
+          <td>1) Isi email valid, password salah<br>2) Klik "Masuk"</td>
+          <td>email valid, password acak</td>
+          <td>Banner "Email atau kata sandi salah" tampil, tetap di halaman login.</td>
+          <td>Pesan error tampil dan tidak redirect.</td>
+          <td class="center pass">Pass</td>
+          <td>Firebase code: auth/invalid-credential.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>UC-04 Tambah gejala baru (sukses)</td>
+          <td>1) Buka /admin/gejala<br>2) Klik "Tambah gejala"<br>3) Isi kode G99, nama "Diare", pertanyaan awam, aktif=on<br>4) Klik "Simpan"</td>
+          <td>kode=G99, nama="Diare", pertanyaanAwam="Apakah BAB cair &gt;3x sehari?"</td>
+          <td>Dokumen baru pada koleksi gejala, muncul di tabel.</td>
+          <td>Tabel bertambah, drawer tertutup.</td>
+          <td class="center pass">Pass</td>
+          <td>Zod gejalaSchema lolos.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>UC-04 Simpan gejala tanpa nama (gagal)</td>
+          <td>1) Klik "Tambah gejala"<br>2) Kosongkan nama<br>3) Klik "Simpan"</td>
+          <td>nama=""</td>
+          <td>Validasi Zod menolak; pesan error field nama tampil.</td>
+          <td>Form tidak submit, pesan "nama wajib".</td>
+          <td class="center pass">Pass</td>
+          <td>min(1).max(120).</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td>UC-05 Tambah penyakit baru (sukses)</td>
+          <td>1) Buka /admin/penyakit<br>2) Isi nama "Dispepsia", deskripsi, saran<br>3) Klik "Simpan"</td>
+          <td>nama="Dispepsia", urutan=5</td>
+          <td>Penyakit tersimpan dengan ahpStatus="belum_diisi".</td>
+          <td>Tabel bertambah, badge "AHP belum diisi".</td>
+          <td class="center pass">Pass</td>
+          <td>Lanjut ke Relasi untuk mengaitkan gejala.</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td>UC-05 Penyakit dengan nama lebih dari 80 karakter (gagal)</td>
+          <td>1) Isi nama 90 karakter<br>2) Klik "Simpan"</td>
+          <td>nama="A".repeat(90)</td>
+          <td>Pesan error "nama maks 80".</td>
+          <td>Form tidak submit.</td>
+          <td class="center pass">Pass</td>
+          <td>penyakitSchema.max(80).</td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td>UC-06 Tambah tanda bahaya (sukses)</td>
+          <td>1) Buka /admin/tanda-bahaya<br>2) Isi nama "BAB hitam" dan pertanyaan awam<br>3) Simpan</td>
+          <td>nama="BAB hitam", pertanyaanAwam="Apakah BAB Anda hitam seperti ter?"</td>
+          <td>red_flag/{autoId} tersimpan dan tampil di tabel.</td>
+          <td>Baris baru pada tabel.</td>
+          <td class="center pass">Pass</td>
+          <td>redFlagSchema lolos.</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td>UC-06 Pertanyaan awam melampaui 240 karakter (gagal)</td>
+          <td>1) Isi pertanyaanAwam 300 karakter<br>2) Simpan</td>
+          <td>pertanyaanAwam="x".repeat(300)</td>
+          <td>Form menolak dengan pesan maks 240.</td>
+          <td>Submit diblokir.</td>
+          <td class="center pass">Pass</td>
+          <td>Validasi Zod.</td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td>UC-07 Set relasi penyakit-gejala 2..10 (sukses)</td>
+          <td>1) Buka /admin/relasi<br>2) Pilih "Gastritis"<br>3) Centang 4 gejala<br>4) Klik "Simpan"</td>
+          <td>penyakitId="gastritis", gejalaIds=[G01,G02,G03,G04]</td>
+          <td>Relasi tersimpan; ahpStatus menjadi "kedaluwarsa" dan pesan "isi ulang Matriks AHP" tampil.</td>
+          <td>Status berubah menjadi kedaluwarsa, 4 gejala tersimpan.</td>
+          <td class="center pass">Pass</td>
+          <td>Konsistensi relasi–AHP.</td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td>UC-07 Pilih kurang dari 2 gejala (gagal)</td>
+          <td>1) Pilih penyakit<br>2) Centang 1 gejala saja<br>3) Simpan</td>
+          <td>gejalaIds=[G01]</td>
+          <td>Peringatan "butuh minimal 2 gejala"; tidak tersimpan.</td>
+          <td>Save gagal, notice tampil.</td>
+          <td class="center pass">Pass</td>
+          <td>MIN_GEJALA_PER_PENYAKIT = 2.</td>
+        </tr>
+        <tr>
+          <td>15</td>
+          <td>UC-08 Hitung matriks AHP konsisten (sukses)</td>
+          <td>1) Buka /admin/ahp<br>2) Pilih penyakit, isi semua pasangan dengan nilai Saaty valid<br>3) Klik "Publikasikan bobot"</td>
+          <td>pairs = {G01_G02:3, G01_G03:5, G02_G03:2} (CR &lt; 0,1)</td>
+          <td>Bobot tersimpan di ahp/{penyakitId}, ahpStatus="konsisten", bobot gejala muncul.</td>
+          <td>Notice "Bobot tersimpan dan dipublikasikan".</td>
+          <td class="center pass">Pass</td>
+          <td>computeCR &lt;= 0,1.</td>
+        </tr>
+        <tr>
+          <td>16</td>
+          <td>UC-08 Nilai Saaty di luar skala (gagal)</td>
+          <td>1) Isi pasangan dengan nilai 12<br>2) Klik hitung</td>
+          <td>nilaiSaaty = 12</td>
+          <td>Error "Nilai di luar skala Saaty (1/9..9)".</td>
+          <td>Form menolak nilai; perhitungan tidak dilakukan.</td>
+          <td class="center pass">Pass</td>
+          <td>isValidSaatyValue.</td>
+        </tr>
+        <tr>
+          <td>17</td>
+          <td>UC-09 Simpan konfigurasi batas umur valid (sukses)</td>
+          <td>1) Buka /admin/konfigurasi<br>2) Ubah batasUmur=20<br>3) Klik "Simpan"</td>
+          <td>batasUmur=20</td>
+          <td>Toast "Konfigurasi tersimpan"; config/app diperbarui.</td>
+          <td>Field tersimpan.</td>
+          <td class="center pass">Pass</td>
+          <td>configAppSchema valid.</td>
+        </tr>
+        <tr>
+          <td>18</td>
+          <td>UC-09 Simpan ambang &gt;100 (gagal)</td>
+          <td>1) Ubah ambangMinimum=150<br>2) Simpan</td>
+          <td>ambangMinimum=150</td>
+          <td>Validasi gagal; pesan "0..100".</td>
+          <td>Save diblokir.</td>
+          <td class="center pass">Pass</td>
+          <td>min(0).max(100).</td>
+        </tr>
+        <tr>
+          <td>19</td>
+          <td>UC-10 Publikasi basis pengetahuan (sukses)</td>
+          <td>1) Pastikan semua penyakit aktif ahpStatus=konsisten<br>2) Klik "Publikasikan basis pengetahuan"</td>
+          <td>penyakit aktif + ahpStatus=konsisten</td>
+          <td>kb/current ditulis dengan version+1 dan kbVersion pada config diperbarui.</td>
+          <td>Toast "Berhasil memublikasikan v{n}".</td>
+          <td class="center pass">Pass</td>
+          <td>buildSnapshot sukses.</td>
+        </tr>
+        <tr>
+          <td>20</td>
+          <td>UC-10 Publikasi saat tidak ada penyakit konsisten (gagal/informasional)</td>
+          <td>1) Pastikan semua penyakit ahpStatus≠konsisten<br>2) Klik publikasi</td>
+          <td>Semua ahpStatus != "konsisten"</td>
+          <td>Snapshot terbentuk kosong atau menampilkan daftar skipped penyakit; wizard konsultasi menampilkan "basis pengetahuan belum tersedia".</td>
+          <td>Snapshot berisi skipped[]; publik melihat halaman kbMissing.</td>
+          <td class="center pass">Pass</td>
+          <td>Fitur guard di konsultasi.</td>
+        </tr>
+        <tr>
+          <td>21</td>
+          <td>UC-11 Catat diagnosis dokter (sukses)</td>
+          <td>1) Buka /admin/riwayat<br>2) Pilih baris<br>3) Isi diagnosisDokter "Gastritis dikonfirmasi"<br>4) Simpan</td>
+          <td>diagnosisDokter="Gastritis dikonfirmasi"</td>
+          <td>Field tersimpan di konsultasi/{id}.diagnosisDokter dan muncul di detail.</td>
+          <td>Badge diagnosis tampil.</td>
+          <td class="center pass">Pass</td>
+          <td>updateDiagnosisDokter.</td>
+        </tr>
+        <tr>
+          <td>22</td>
+          <td>UC-11 Diagnosis dokter &gt;1000 karakter (gagal)</td>
+          <td>1) Isi diagnosisDokter dengan 1500 karakter<br>2) Simpan</td>
+          <td>diagnosisDokter="x".repeat(1500)</td>
+          <td>Validasi menolak; pesan "maks 1000".</td>
+          <td>Update diblokir.</td>
+          <td class="center pass">Pass</td>
+          <td>&lt;=1000.</td>
+        </tr>
+        <tr>
+          <td>23</td>
+          <td>UC-12 Lihat laporan insight (sukses)</td>
+          <td>1) Buka /admin/laporan<br>2) Tunggu agregat selesai</td>
+          <td>Konsultasi &gt; 1 dokumen</td>
+          <td>Dashboard menampilkan KPI (total, dengan tanda bahaya, belum cukup), rasio JK, kelompok umur, tren mingguan.</td>
+          <td>Chart terisi dan tombol "Unduh CSV" aktif.</td>
+          <td class="center pass">Pass</td>
+          <td>useKonsultasiAggregates.</td>
+        </tr>
+        <tr>
+          <td>24</td>
+          <td>UC-12 Laporan saat Firestore error (gagal)</td>
+          <td>1) Simulasikan koneksi Firestore gagal<br>2) Buka /admin/laporan</td>
+          <td>Firestore error "permission-denied"</td>
+          <td>Pesan error tampil di dalam banner merah; tidak crash.</td>
+          <td>Pesan error muncul.</td>
+          <td class="center pass">Pass</td>
+          <td>Agg.error tangani.</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>

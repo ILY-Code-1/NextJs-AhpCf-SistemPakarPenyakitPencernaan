@@ -1,0 +1,484 @@
+{
+   "context": {
+      "description": "Dokumentasi teknis sistem aplikasi mencakup diagram UML, desain basis data Firestore, dan pengujian",
+      "output_language": "Indonesia",
+      "output_folder": "docs",
+      "general_output_rules": [
+         "Seluruh output ditempatkan dalam folder docs/",
+         "Setiap jenis output disimpan dalam file terpisah sesuai konfigurasi",
+         "Tidak menggabungkan lebih dari satu jenis diagram ke dalam satu file, KECUALI activity.txt dan sequence.txt yang boleh memuat banyak diagram",
+         "Gunakan format HTML untuk dokumentasi berbasis tabel dan narasi",
+         "Setiap konten yang berkaitan dengan aplikasi HARUS mencerminkan nama entitas, fitur, dan alur nyata dari project ini — tidak boleh generik"
+      ]
+   },
+   "STEP_1_READ_PROJECT_FIRST": {
+      "instruction": "Sebelum menghasilkan output apapun, baca dan pahami seluruh kode sumber project. Identifikasi: nama aplikasi, fitur-fitur utama, aktor/pengguna, entitas data, dan alur bisnis. Gunakan pemahaman ini sebagai dasar untuk SEMUA output di bawah."
+   },
+   "diagrams": {
+      "use_case": {
+         "enabled": true,
+         "total": 1,
+         "output_file": "docs/use_case.txt",
+         "output_format": "plantuml_txt_file",
+         "uml_compliance": {
+            "notation": "UML 2.x Use Case Diagram",
+            "required_symbols": [
+               "actor",
+               "usecase (oval)",
+               "rectangle (system boundary)",
+               "association line (actor ke use case)",
+               "«include» dan «extend» bila relevan"
+            ],
+            "forbidden": [
+               "flowchart shapes",
+               "sequence lifelines",
+               "class boxes",
+               "database shapes"
+            ]
+         },
+         "content_rules": [
+            "Actor harus sesuai dengan peran nyata dalam aplikasi",
+            "Setiap use case merepresentasikan satu fitur fungsional yang dapat diidentifikasi dari kode",
+            "Gunakan «include» dan «extend» bila relevan",
+            "Jumlah use case yang dihasilkan akan menjadi N — catat nilai N karena digunakan pada diagram activity dan sequence"
+         ],
+         "output_rules": "Kode PlantUML murni saja, tanpa penjelasan atau komentar tambahan"
+      },
+      "activity_diagram": {
+         "enabled": true,
+         "output_file": "docs/activity.txt",
+         "output_format": "plantuml_txt_file",
+         "uml_compliance": {
+            "notation": "UML 2.x Activity Diagram",
+            "required_symbols": [
+               "start (filled circle: *)",
+               "end (filled circle with border: (*))",
+               "action (rounded rectangle)",
+               "decision (diamond dengan kondisi [yes]/[no])",
+               "fork/join (thick bar) bila ada parallelism",
+               "swimlane (|NamaAktor|) bila melibatkan lebih dari 1 aktor"
+            ],
+            "forbidden": [
+               "flowchart process box tanpa rounded corner",
+               "sequence lifelines",
+               "use case oval",
+               "class box"
+            ]
+         },
+         "quantity_rule": "Buat TEPAT N diagram — satu diagram per use case yang ada di use_case.txt. Urutan dan nama diagram harus konsisten dengan use case.",
+         "detail_level": "high_level business process",
+         "per_diagram_rules": {
+            "max_activities": 8,
+            "focus_on": "alur bisnis yang dapat dipahami pengguna non-teknis",
+            "exclude": [
+               "validasi field level kode",
+               "query database",
+               "loop internal",
+               "exception handling teknis"
+            ]
+         },
+         "file_structure": "Semua diagram dalam satu file activity.txt. Pisahkan tiap diagram dengan komentar: ' == Activity: [Nama Use Case] =="
+      },
+      "sequence_diagram": {
+         "enabled": true,
+         "output_file": "docs/sequence.txt",
+         "output_format": "plantuml_txt_file",
+         "uml_compliance": {
+            "notation": "UML 2.x Sequence Diagram",
+            "required_symbols": [
+               "actor (stick figure untuk pengguna manusia)",
+               "boundary (○ untuk UI/screen/halaman — komunikasi antar lingkungan sistem)",
+               "control (○ untuk kelas berisi logika: service, validator, seeder, aggregator)",
+               "entity (○ untuk entitas basis data: database, repository)",
+               "synchronous message (solid arrow: ->)",
+               "return message (dashed arrow: -->)",
+               "activation box (kotak tipis di atas lifeline)",
+               "alt / opt / loop combined fragment bila perlu"
+            ],
+            "forbidden": [
+               "flowchart shapes",
+               "activity nodes",
+               "use case ovals",
+               "diamond decision",
+               "database cylinder langsung",
+               "keyword 'participant' — semua komponen sistem HARUS diklasifikasikan sebagai boundary, control, atau entity"
+            ]
+         },
+         "symbol_mapping_rules": {
+            "boundary": "Gunakan keyword 'boundary' untuk semua halaman UI, screen, view, atau komponen yang berinteraksi langsung dengan aktor. Contoh: RegistrationPage, CameraIdlePage, MenuPage.",
+            "control": "Gunakan keyword 'control' untuk kelas yang berisi logika bisnis: service, validator, seeder, aggregator, recognizer. Contoh: PinValidator, FaceRecognitionService, DbSeeder.",
+            "entity": "Gunakan keyword 'entity' untuk entitas basis data atau repository. Contoh: AppDatabase.",
+            "DILARANG": "Gunakan keyword 'participant'. Semua komponen sistem HARUS diklasifikasikan sebagai boundary, control, atau entity."
+         },
+         "quantity_rule": "Buat TEPAT N diagram — satu diagram per use case. Nama dan urutan harus konsisten dengan use_case.txt dan activity.txt.",
+         "detail_level": "system_level",
+         "per_diagram_rules": {
+            "max_lifelines": 4,
+            "max_messages": 10,
+            "participants_typical": [
+               "Actor/User",
+               "Boundary (UI/Screen)",
+               "Control (Service/Validator)",
+               "Entity (Database)"
+            ],
+            "merge_internal_process": true,
+            "exclude": [
+               "method internal",
+               "helper function",
+               "logging",
+               "detail transaksi database"
+            ]
+         },
+         "file_structure": "Semua diagram dalam satu file sequence.txt. Pisahkan tiap diagram dengan komentar: ' == Sequence: [Nama Use Case] =="
+      },
+      "class_diagram": {
+         "enabled": true,
+         "total": 1,
+         "output_file": "docs/class.txt",
+         "output_format": "plantuml_txt_file",
+         "uml_compliance": {
+            "notation": "UML 2.x Class Diagram",
+            "required_symbols": [
+               "class box (3 compartments: NamaKelas | atribut: Tipe | method())",
+               "association arrow (solid line tanpa panah untuk dua arah, atau panah terbuka untuk arah tertentu)",
+               "aggregation (hollow diamond di sisi whole)",
+               "composition (filled diamond di sisi whole)",
+               "multiplicity label (1, *, 0..1, 1..* di kedua ujung relasi)"
+            ],
+            "forbidden": [
+               "flowchart shapes",
+               "sequence lifelines",
+               "database table notation (baris tanpa compartment)",
+               "ERD crow's foot notation"
+            ]
+         },
+         "diagram_type": "conceptual domain model",
+         "content_rules": {
+            "include_layers": [
+               "domain entities / model"
+            ],
+            "exclude_layers": [
+               "controller",
+               "service",
+               "view",
+               "repository",
+               "binding",
+               "route",
+               "utility",
+               "framework_specific"
+            ],
+            "attributes": {
+               "include_all_domain_attributes": true,
+               "exclude": [
+                  "framework_state",
+                  "rx_variable",
+                  "dependency_injection_field"
+               ]
+            },
+            "methods": {
+               "only_domain_methods": true,
+               "exclude": [
+                  "toMap",
+                  "fromMap",
+                  "copyWith",
+                  "serialization_method"
+               ]
+            },
+            "relationships": {
+               "show_multiplicity": true,
+               "allowed_types": [
+                  "association",
+                  "aggregation",
+                  "composition"
+               ]
+            },
+            "max_classes": 8
+         },
+         "output_rules": "Kode PlantUML saja, tanpa narasi atau penjelasan"
+      }
+   },
+   "database_design": {
+      "version": "v1 — Firestore NoSQL Design + v2 — Relational Conceptual Design (ERD → LRS)",
+      "output_note": "Hasilkan DUA file terpisah: database_design.html (Firestore) dan database_design_v2.html (ERD/LRS Relasional)",
+      "firebase_firestore_v1": {
+         "enabled": true,
+         "output_file": "docs/database_design.html",
+         "output_format": "html_only",
+         "CRITICAL_RULE": "Seluruh isi HARUS mencerminkan struktur data nyata dari project ini. Gunakan nama koleksi, field, dan tipe data yang benar-benar ada atau dirancang untuk aplikasi ini. DILARANG menggunakan placeholder generik.",
+         "sections": {
+            "1_nosql_model_design": {
+               "format": "html_paragraph",
+               "content_requirements": [
+                  "Jelaskan strategi pemodelan NoSQL yang digunakan: Embedding, Referencing, atau kombinasi keduanya",
+                  "Sebutkan alasan pemilihan strategi tersebut dikaitkan dengan fitur spesifik aplikasi ini",
+                  "Berikan contoh konkret dari koleksi yang ada di project ini (bukan contoh generik)"
+               ]
+            },
+            "2_collection_structure": {
+               "format": "html_tree_view",
+               "content_requirements": [
+                  "Tampilkan semua koleksi dan sub-koleksi dalam format tree HTML (gunakan <ul>/<li> bertingkat)",
+                  "Setiap node menampilkan: nama koleksi, dan field-field utama beserta tipe datanya",
+                  "Sertakan contoh document ID yang realistis sesuai domain aplikasi",
+                  "Tunjukkan relasi antar koleksi bila ada referensi ID"
+               ]
+            },
+            "3_logical_structure": {
+               "format": "html_code_block_plantuml",
+               "uml_compliance": {
+                  "notation": "UML Object Diagram",
+                  "required_symbols": [
+                     "object NamaObjek (kotak dengan garis bawah pada nama)",
+                     "field = value di dalam body object",
+                     "link antar object (solid line) untuk menunjukkan referensi"
+                  ],
+                  "forbidden": [
+                     "class box tanpa underline pada nama",
+                     "method dalam object diagram",
+                     "ERD notation"
+                  ]
+               },
+               "content_requirements": [
+                  "Buat PlantUML Object Diagram yang menggambarkan contoh dokumen nyata dari tiap koleksi",
+                  "Setiap object menggunakan nama field dan nilai contoh yang sesuai dengan aplikasi",
+                  "Tampilkan dalam tag <pre class='plantuml'> agar bisa di-render manual",
+                  "Hubungkan object yang saling mereferensi dengan link"
+               ]
+            },
+            "4_database_specification": {
+               "format": "html_table",
+               "table_columns": [
+                  "No",
+                  "Nama Field",
+                  "Tipe Data",
+                  "Koleksi",
+                  "Deskripsi",
+                  "Constraint / Index"
+               ],
+               "content_requirements": [
+                  "Dokumentasikan SEMUA field dari semua koleksi",
+                  "Kolom Deskripsi menjelaskan makna field dalam konteks bisnis aplikasi ini",
+                  "Kolom Constraint/Index mencantumkan: required, unique, indexed, foreign key reference, dsb"
+               ]
+            }
+         }
+      },
+      "relational_design_v2": {
+         "enabled": true,
+         "output_file": "docs/database_design_v2.html",
+         "output_format": "html_with_embedded_plantuml",
+         "CRITICAL_RULE": "Seluruh isi HARUS didasarkan pada entitas nyata dari project ini. ERD, LRS, dan spesifikasi tabel harus konsisten satu sama lain — nama entitas, atribut, primary key, dan foreign key harus identik di ketiga bagian.",
+         "PLANTUML_RENDER_NOTE": "Semua kode PlantUML ditempatkan di dalam tag <pre class='plantuml'> agar dapat di-render secara manual oleh pembaca dokumen.",
+         "sections": {
+            "1_erd": {
+               "title": "Entity Relationship Diagram (ERD)",
+               "format": "html_section_with_plantuml",
+               "uml_compliance": {
+                  "notation": "ERD dengan notasi Chen atau Crow's Foot menggunakan PlantUML",
+                  "plantuml_approach": "Gunakan sintaks PlantUML entity untuk ERD. Contoh pendekatan yang valid:",
+                  "plantuml_syntax_guide": [
+                     "Gunakan 'entity NamaEntitas { }' untuk setiap entitas",
+                     "Tandai primary key dengan tanda '*' atau '<<PK>>' di depan nama atribut",
+                     "Tandai foreign key dengan '<<FK>>'",
+                     "Tandai atribut wajib (NOT NULL) dengan '+' atau '<<NN>>'",
+                     "Gunakan relasi: NamaEntitas1 ||--o{ NamaEntitas2 : 'label relasi' untuk One-to-Many",
+                     "Gunakan: NamaEntitas1 }o--o{ NamaEntitas2 : 'label' untuk Many-to-Many",
+                     "Gunakan: NamaEntitas1 ||--|| NamaEntitas2 : 'label' untuk One-to-One"
+                  ],
+                  "required_elements": [
+                     "Semua entitas utama dari domain aplikasi",
+                     "Primary Key setiap entitas (diberi penanda jelas)",
+                     "Foreign Key untuk setiap relasi",
+                     "Kardinalitas relasi (one-to-one, one-to-many, many-to-many)",
+                     "Label relasi yang mendeskripsikan hubungan bisnis"
+                  ],
+                  "forbidden": [
+                     "Atribut tanpa tipe data",
+                     "Relasi tanpa kardinalitas",
+                     "Entitas generik yang tidak ada di project",
+                     "Menggunakan class diagram UML sebagai pengganti ERD"
+                  ]
+               },
+               "content_requirements": [
+                  "Identifikasi semua entitas dari model data project ini",
+                  "Tentukan atribut setiap entitas beserta tipe datanya",
+                  "Tentukan primary key dan foreign key dengan tepat",
+                  "Gambarkan semua relasi antar entitas dengan kardinalitas yang benar",
+                  "Sertakan narasi HTML singkat sebelum diagram yang menjelaskan entitas utama dan relasinya"
+               ]
+            },
+            "2_erd_to_lrs_transformation": {
+               "title": "Transformasi ERD ke LRS (Logical Record Structure)",
+               "format": "html_section_with_plantuml",
+               "transformation_rules": {
+                  "one_to_one": "Gabungkan kedua entitas atau tambahkan FK di salah satu tabel, pilih sisi dengan partisipasi total",
+                  "one_to_many": "FK ditempatkan di sisi 'many'. Atribut relasi (bila ada) ikut ke sisi many",
+                  "many_to_many": "Buat tabel relasi/junction baru dengan PK gabungan dari kedua entitas + atribut relasi bila ada",
+                  "multivalued_attribute": "Buat tabel terpisah dengan FK ke entitas induk",
+                  "weak_entity": "PK tabel weak entity = PK-nya sendiri + FK dari strong entity (composite key)"
+               },
+               "uml_compliance": {
+                  "notation": "LRS menggunakan PlantUML class diagram dengan stereotip tabel",
+                  "plantuml_syntax_guide": [
+                     "Gunakan 'class NamaTabel <<Table>>' untuk setiap tabel hasil transformasi",
+                     "Tandai PK dengan '+ PK NamaField: TipeData'",
+                     "Tandai FK dengan '# FK NamaField: TipeData'",
+                     "Atribut biasa: '- NamaField: TipeData'",
+                     "Gunakan panah asosiasi untuk menunjukkan FK relationship: TabelA --> TabelB"
+                  ],
+                  "required_elements": [
+                     "Semua tabel hasil transformasi dari ERD",
+                     "Primary Key setiap tabel ditandai jelas (PK)",
+                     "Foreign Key ditandai jelas (FK) dengan referensi ke tabel asal",
+                     "Tabel junction untuk relasi many-to-many",
+                     "Panah relasi antar tabel berdasarkan FK"
+                  ]
+               },
+               "content_requirements": [
+                  "Tampilkan narasi transformasi: jelaskan setiap keputusan transformasi (misal: 'Relasi many-to-many antara X dan Y menghasilkan tabel junction XY')",
+                  "Tampilkan diagram LRS dalam PlantUML di dalam tag <pre class='plantuml'>",
+                  "Narasi ditulis dalam HTML sebelum diagram"
+               ]
+            },
+            "3_lrs": {
+               "title": "Logical Record Structure (LRS) — Final",
+               "format": "html_section_with_plantuml",
+               "description": "LRS final yang bersih setelah proses transformasi, tanpa anotasi proses transformasi",
+               "uml_compliance": {
+                  "notation": "LRS final menggunakan PlantUML — tampilan tabel bersih",
+                  "plantuml_syntax_guide": [
+                     "Gunakan sintaks yang sama dengan section 2 namun tanpa komentar proses transformasi",
+                     "Tampilkan hanya struktur tabel final dengan PK, FK, dan atribut",
+                     "Hubungkan tabel dengan panah FK yang jelas",
+                     "Tambahkan label pada panah relasi bila perlu (misal: '1' dan '*' untuk kardinalitas)"
+                  ],
+                  "required_elements": [
+                     "Semua tabel final dengan atribut lengkap",
+                     "PK dan FK ditandai konsisten",
+                     "Kardinalitas relasi ditampilkan pada panah",
+                     "Layout diagram yang rapi dan mudah dibaca"
+                  ]
+               },
+               "content_requirements": [
+                  "Ini adalah representasi final dari skema logis database",
+                  "Harus konsisten 100% dengan section ERD dan section Transformasi",
+                  "Nama tabel, nama field, tipe data, PK, FK harus identik dengan yang ada di Spesifikasi Basis Data"
+               ]
+            },
+            "4_database_specification": {
+               "title": "Spesifikasi Basis Data",
+               "format": "html_table_per_entity",
+               "description": "Satu tabel HTML per entitas/tabel database. Setiap tabel mendeskripsikan struktur field secara detail.",
+               "per_table_columns": [
+                  "No",
+                  "Nama Field",
+                  "Tipe Data",
+                  "Ukuran / Presisi",
+                  "Primary Key (PK)",
+                  "Foreign Key (FK) — referensi ke tabel.field",
+                  "Null / Not Null",
+                  "Default Value",
+                  "Deskripsi"
+               ],
+               "content_requirements": [
+                  "Buat satu sub-tabel HTML per tabel/entitas database dengan heading nama tabelnya",
+                  "Semua field harus konsisten dengan ERD dan LRS di atas",
+                  "Kolom FK harus mencantumkan referensi lengkap: NamaTabel.NamaField",
+                  "Kolom Deskripsi menjelaskan makna bisnis field tersebut dalam konteks aplikasi",
+                  "Urutkan field: PK terlebih dahulu, lalu FK, lalu atribut biasa"
+               ]
+            }
+         }
+      }
+   },
+   "testing": {
+      "blackbox_testing": {
+         "enabled": true,
+         "scope": "all_features",
+         "output_file": "docs/blackbox_testing.html",
+         "output_format": "html_table",
+         "table_columns": [
+            "No",
+            "Deskripsi Pengujian",
+            "Langkah Uji",
+            "Data Uji",
+            "Hasil yang Diharapkan",
+            "Hasil Pengujian",
+            "Status",
+            "Keterangan"
+         ],
+         "content_rules": [
+            "Setiap use case minimal memiliki 2 skenario: skenario sukses dan skenario gagal",
+            "Deskripsi pengujian harus spesifik terhadap fitur aplikasi ini",
+            "Data uji menggunakan contoh data realistis sesuai domain aplikasi"
+         ]
+      },
+      "whitebox_testing": {
+         "enabled": true,
+         "scope": "all_features",
+         "output_file": "docs/whitebox_testing.html",
+         "output_format": "html_with_embedded_plantuml",
+         "requirements": [
+            "Untuk setiap fungsi/fitur yang diuji, sertakan: (1) Flowchart dalam PlantUML di dalam tag <pre>, (2) Flowgraph dalam PlantUML di dalam tag <pre>, (3) Tabel cyclomatic complexity, (4) Basis path / test case turunan dari flowgraph",
+            "Sertakan code traceability: nama file dan nomor baris yang diuji",
+            "Flowchart menggunakan simbol standar: terminal (oval/rounded), process (rectangle), decision (diamond), connector (circle)",
+            "Flowgraph menggunakan notasi node-edge: lingkaran bernomor sebagai node, panah sebagai edge",
+            "Semua diagram berada dalam satu file whitebox_testing.html"
+         ]
+      },
+      "user_acceptance_testing": {
+         "enabled": true,
+         "scope": "all_features",
+         "output_file": "docs/uat.html",
+         "output_format": "html_table",
+         "table_columns": [
+            "No",
+            "Skenario Pengujian",
+            "Role yang Menguji",
+            "Fitur yang Diuji",
+            "Langkah Pengujian",
+            "Ekspektasi Hasil",
+            "Status (Pass/Fail)"
+         ],
+         "content_rules": [
+            "Skenario ditulis dari sudut pandang pengguna akhir (bukan developer)",
+            "Setiap fitur utama memiliki minimal 1 skenario UAT",
+            "Role yang menguji harus sesuai dengan aktor pada use case diagram"
+         ]
+      }
+   },
+   "output_rules": {
+      "file_structure": {
+         "root_folder": "docs",
+         "files": [
+            "use_case.txt",
+            "activity.txt",
+            "sequence.txt",
+            "class.txt",
+            "database_design.html",
+            "database_design_v2.html",
+            "blackbox_testing.html",
+            "whitebox_testing.html",
+            "uat.html"
+         ]
+      },
+      "execution_order": [
+         "1. Baca dan pahami seluruh kode project — identifikasi entitas, fitur, aktor, dan alur bisnis",
+         "2. Generate use_case.txt — catat jumlah use case sebagai N",
+         "3. Generate activity.txt dengan tepat N diagram",
+         "4. Generate sequence.txt dengan tepat N diagram",
+         "5. Generate class.txt",
+         "6. Generate database_design.html (Firestore v1)",
+         "7. Generate database_design_v2.html — mulai dari ERD, lalu transformasi ke LRS, lalu LRS final, lalu spesifikasi tabel",
+         "8. Generate blackbox_testing.html",
+         "9. Generate whitebox_testing.html",
+         "10. Generate uat.html"
+      ],
+      "consistency_check": [
+         "Nama entitas di ERD == nama tabel di LRS == nama tabel di Spesifikasi Basis Data",
+         "Jumlah diagram activity == jumlah diagram sequence == jumlah use case (N)",
+         "Aktor di use case == role di UAT",
+         "Fitur yang diuji di blackbox == fitur yang diuji di UAT == use case yang ada"
+      ]
+   }
+}

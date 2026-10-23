@@ -1,0 +1,120 @@
+@startuml ClassGutAnalysisLab
+hide empty members
+skinparam classAttributeIconSize 0
+
+class Admin {
+  - uid : string
+  - email : string
+  - nama : string
+  - aktif : boolean
+}
+
+class Gejala {
+  - id : string
+  - kode : string
+  - nama : string
+  - pertanyaanAwam : string
+  - urutan : integer
+  - kelompok : string
+  - aktif : boolean
+}
+
+class Penyakit {
+  - id : string
+  - nama : string
+  - deskripsi : string
+  - saran : string
+  - catatanHasil : string
+  - urutan : integer
+  - aktif : boolean
+  - ahpStatus : AhpStatus
+}
+
+class PenyakitGejala <<assoc class>> {
+  - bobotAhp : number
+}
+
+class RedFlag {
+  - id : string
+  - nama : string
+  - pertanyaanAwam : string
+  - kelompok : string
+  - urutan : integer
+  - aktif : boolean
+}
+
+class MatriksAHP {
+  - penyakitId : string
+  - n : integer
+  - lambdaMax : number
+  - ci : number
+  - cr : number
+  - konsisten : boolean
+}
+
+class PenilaianPakar {
+  - pakarNama : string
+  - draft : boolean
+  - cr : number
+  - pairs : "Record<pairKey, Saaty>"
+}
+
+class Konsultasi {
+  - id : string
+  - waktu : datetime
+  - umur : integer
+  - jenisKelamin : "L|P|T"
+  - lamaKeluhanHari : integer
+  - kbVersion : integer
+  - cfMode : "A|B"
+  - adaRedFlag : boolean
+  - status : KonsultasiStatus
+  - diagnosisDokter : string
+}
+
+class JawabanGejala <<assoc class>> {
+  - cfUser : number
+}
+
+class HasilDugaan {
+  - urutan : integer
+  - penyakitNama : string
+  - persen : number
+}
+
+class KnowledgeBase {
+  - version : integer
+  - publishedAt : datetime
+}
+
+class KonfigurasiAplikasi {
+  - cfPakarMode : "A|B"
+  - batasUmur : integer
+  - umurWaspada : integer
+  - ambangMinimum : number
+  - ambangSelisih : number
+  - topN : integer
+  - tanyaLamaKeluhan : boolean
+  - batasLamaKeluhanHari : integer
+  - kbVersion : integer
+}
+
+Penyakit "1" o-- "2..10" PenyakitGejala : terdiri dari >
+PenyakitGejala "*" -- "1" Gejala : mengacu >
+
+Penyakit "1" *-- "1" MatriksAHP : memiliki >
+MatriksAHP "1" *-- "1..*" PenilaianPakar : disusun oleh >
+
+Konsultasi "1" *-- "0..3" HasilDugaan : menghasilkan >
+HasilDugaan "*" -- "1" Penyakit : merujuk >
+
+Konsultasi "1" o-- "*" JawabanGejala : berisi >
+JawabanGejala "*" -- "1" Gejala : untuk >
+Konsultasi "*" -- "0..*" RedFlag : menyertakan >
+
+KnowledgeBase "1" o-- "*" Penyakit : mempublikasikan >
+KnowledgeBase "1" o-- "*" Gejala : mempublikasikan >
+KnowledgeBase "1" o-- "*" RedFlag : mempublikasikan >
+KnowledgeBase "1" -- "1" KonfigurasiAplikasi : menggunakan >
+
+@enduml

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Desain Basis Data Firestore (v1) · Gut Analysis Lab</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #0f172a; }
+      h1 { color: #0f766e; }
+      h2 { color: #134e4a; margin-top: 32px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+      th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 13px; }
+      th { background: #f0fdfa; color: #134e4a; }
+      ul.tree { list-style: none; padding-left: 18px; border-left: 2px dashed #ccfbf1; margin: 8px 0; }
+      ul.tree > li { margin: 6px 0; }
+      code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 12.5px; }
+      pre.plantuml { background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+      .meta { color: #64748b; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Desain Basis Data Firestore (v1) · Gut Analysis Lab</h1>
+    <p class="meta">
+      Dokumen ini merinci desain NoSQL pada Cloud Firestore untuk aplikasi
+      <strong>Gut Analysis Lab</strong> — sistem skrining dugaan penyakit pencernaan berbasis
+      metode AHP (Analytic Hierarchy Process) dan Certainty Factor.
+    </p>
+
+    <h2>1. Strategi Pemodelan NoSQL</h2>
+    <p>
+      Aplikasi menggunakan <strong>kombinasi Embedding dan Referencing</strong>. Embedding
+      dipakai untuk data yang jarang berubah dan selalu dibaca bersama entitas induk —
+      misalnya daftar <code>gejala[]</code> yang disematkan di dalam dokumen <code>penyakit</code>
+      beserta <code>bobotAhp</code>, serta dokumen snapshot <code>kb/current</code> yang menyimpan
+      salinan utuh penyakit, gejala, red flag, dan konfigurasi agar wizard konsultasi publik
+      cukup satu kali membaca dokumen untuk seluruh basis pengetahuan.
+    </p>
+    <p>
+      Referencing digunakan ketika relasi bersifat banyak-ke-banyak atau memerlukan
+      pembaruan independen — contohnya <code>konsultasi.jawabanGejala</code> yang menyimpan
+      <code>gejalaId</code> sebagai kunci peta untuk nilai CF pengguna,
+      <code>konsultasi.hasil[].penyakitId</code> untuk mengaitkan dugaan dengan dokumen
+      <code>penyakit</code>, serta subkoleksi <code>ahp/{penyakitId}/pakar/{pakarId}</code>
+      untuk memisahkan penilaian pakar dari matriks final tanpa membebani dokumen induk.
+    </p>
+    <p>
+      Pendekatan ini dipilih karena konsultasi publik mengutamakan latensi baca cepat
+      (satu snapshot KB), sementara panel admin perlu modifikasi atomik per entitas (gejala,
+      penyakit, matriks AHP, red flag). Dokumen <code>config/app</code> dipisah agar perubahan
+      konfigurasi tidak memaksa menulis ulang snapshot sampai admin menekan "Publikasikan".
+    </p>
+
+    <h2>2. Struktur Koleksi</h2>
+    <ul class="tree">
+      <li>
+        <strong>admins</strong> (koleksi)
+        <ul class="tree">
+          <li><em>doc id = Firebase Auth UID</em> — contoh: <code>admins/U7xPZk...a9</code></li>
+          <li>email : string · nama : string · aktif : boolean</li>
+        </ul>
+      </li>
+      <li>
+        <strong>gejala</strong> (koleksi)
+        <ul class="tree">
+          <li><em>doc id = kode gejala</em> — contoh: <code>gejala/G01</code></li>
+          <li>kode, nama, pertanyaanAwam, urutan : integer, kelompok : string|null, aktif : boolean</li>
+        </ul>
+      </li>
+      <li>
+        <strong>penyakit</strong> (koleksi)
+        <ul class="tree">
+          <li><em>doc id = slug penyakit</em> — contoh: <code>penyakit/gastritis</code></li>
+          <li>
+            nama, deskripsi, saran, catatanHasil : string|null, urutan : integer,
+            aktif : boolean, ahpStatus : "belum_diisi"|"konsisten"|"tidak_konsisten"|"kedaluwarsa"
+          </li>
+          <li>gejala : array&lt;{ gejalaId : string ref gejala.id ; bobotAhp : number [0..1] }&gt;</li>
+        </ul>
+      </li>
+      <li>
+        <strong>red_flag</strong> (koleksi)
+        <ul class="tree">
+          <li><em>doc id = autoId</em> — contoh: <code>red_flag/rf_bab_hitam</code></li>
+          <li>nama, pertanyaanAwam, kelompok : string|null, urutan : integer, aktif : boolean</li>
+        </ul>
+      </li>
+      <li>
+        <strong>ahp</strong> (koleksi)
+        <ul class="tree">
+          <li><em>doc id = penyakitId</em> — contoh: <code>ahp/gastritis</code></li>
+          <li>
+            n : integer (0..10), gejalaIds : string[], lambdaMax, ci, cr : number,
+            konsisten : boolean, bobot : map&lt;gejalaId, number [0..1]&gt;, updatedAt : Timestamp
+          </li>
+          <li>
+            <strong>pakar</strong> (subkoleksi)
+            <ul class="tree">
+              <li><em>doc id = pakarId</em> — default: <code>ahp/gastritis/pakar/utama</code></li>
+              <li>pakarNama, draft : boolean, cr : number, pairs : map&lt;"idI_idJ", nilaiSaaty&gt;, updatedAt : Timestamp</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>
+        <strong>config</strong> (koleksi)
+        <ul class="tree">
+          <li><em>doc id = app</em> — contoh: <code>config/app</code></li>
+          <li>cfPakarMode "A"|"B", batasUmur, umurWaspada, ambangMinimum, ambangSelisih, topN</li>
+          <li>skalaCfUser : array&lt;{label, nilai}&gt;, tanyaLamaKeluhan : boolean, batasLamaKeluhanHari : integer|null</li>
+          <li>teksDisclaimer, teksTandaBahaya, teksPeringatanUmur, teksPeringatanLama</li>
+          <li>kbVersion : integer, updatedAt : Timestamp, updatedBy : adminUid|null</li>
+        </ul>
+      </li>
+      <li>
+        <strong>kb</strong> (koleksi snapshot)
+        <ul class="tree">
+          <li><em>doc id = current</em> — contoh: <code>kb/current</code></li>
+          <li>version : integer, publishedAt : Timestamp</li>
+          <li>config : embed KonfigurasiAplikasi · penyakit[] · gejala[] · redFlag[] · skalaCfUser[]</li>
+        </ul>
+      </li>
+      <li>
+        <strong>konsultasi</strong> (koleksi)
+        <ul class="tree">
+          <li><em>doc id = autoId</em> — contoh: <code>konsultasi/9fYZq...</code></li>
+          <li>waktu : Timestamp, umur, jenisKelamin "L|P|T", lamaKeluhanHari : integer|null</li>
+          <li>kbVersion : integer, cfMode : "A|B"</li>
+          <li>jawabanGejala : map&lt;gejalaId, cfUser [0..1]&gt; (ref gejala.id)</li>
+          <li>redFlagYa : string[] (ref red_flag.id), adaRedFlag : boolean</li>
+          <li>hasil : array&lt;{penyakitId ref penyakit.id, penyakitNama, persen}&gt;</li>
+          <li>status : "ok|belum_cukup|tumpang_tindih", diagnosisDokter : string|null</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h2>3. Struktur Logis (PlantUML Object Diagram)</h2>
+    <pre class="plantuml">@startuml ObjDiagramGutAnalysisLab
+object "admins/U7xPZk..a9 : Admin" as adminA {
+  email = "dr.rifal@gal.id"
+  nama = "dr. Rifal"
+  aktif = true
+}
+
+object "gejala/G01 : Gejala" as g01 {
+  kode = "G01"
+  nama = "Nyeri ulu hati"
+  pertanyaanAwam = "Apakah ulu hati terasa nyeri?"
+  urutan = 1
+  kelompok = "Nyeri"
+  aktif = true
+}
+
+object "gejala/G02 : Gejala" as g02 {
+  kode = "G02"
+  nama = "Mual setelah makan"
+  pertanyaanAwam = "Apakah Anda mual setelah makan?"
+  urutan = 2
+  kelompok = "Mual-muntah"
+  aktif = true
+}
+
+object "penyakit/gastritis : Penyakit" as pGastritis {
+  nama = "Gastritis"
+  deskripsi = "Peradangan lapisan lambung..."
+  saran = "Hindari makanan pedas, konsultasi dokter bila berlanjut"
+  urutan = 1
+  aktif = true
+  ahpStatus = "konsisten"
+  gejala = [{gejalaId:"G01",bobotAhp:0.62},{gejalaId:"G02",bobotAhp:0.38}]
+}
+
+object "ahp/gastritis : MatriksAHP" as ahpG {
+  n = 2
+  gejalaIds = ["G01","G02"]
+  lambdaMax = 2.0
+  ci = 0.0
+  cr = 0.0
+  konsisten = true
+  bobot = {G01:0.62, G02:0.38}
+}
+
+object "ahp/gastritis/pakar/utama : PenilaianPakar" as pakarG {
+  pakarNama = "dr. Rifal"
+  draft = false
+  cr = 0.0
+  pairs = {"G01_G02": 1.6}
+}
+
+object "red_flag/rf_bab_hitam : RedFlag" as rfBab {
+  nama = "BAB berwarna hitam"
+  pertanyaanAwam = "Apakah BAB Anda hitam seperti ter?"
+  kelompok = "Perdarahan"
+  urutan = 1
+  aktif = true
+}
+
+object "config/app : KonfigurasiAplikasi" as cfg {
+  cfPakarMode = "B"
+  batasUmur = 18
+  umurWaspada = 50
+  ambangMinimum = 40
+  ambangSelisih = 4
+  topN = 3
+  kbVersion = 7
+}
+
+object "kb/current : KnowledgeBase" as kb {
+  version = 7
+  publishedAt = "2026-10-20T09:00Z"
+}
+
+object "konsultasi/9fYZq : Konsultasi" as konsul {
+  waktu = "2026-10-24T11:30Z"
+  umur = 29
+  jenisKelamin = "P"
+  lamaKeluhanHari = 3
+  kbVersion = 7
+  cfMode = "B"
+  jawabanGejala = {G01:0.8, G02:0.6}
+  redFlagYa = []
+  adaRedFlag = false
+  hasil = [{penyakitId:"gastritis", penyakitNama:"Gastritis", persen:71.4}]
+  status = "ok"
+  diagnosisDokter = null
+}
+
+pGastritis -- ahpG : "1 : 1"
+ahpG -- pakarG : "menampung"
+pGastritis -- g01 : "menggunakan"
+pGastritis -- g02 : "menggunakan"
+konsul -- pGastritis : "hasil[0] -> penyakit"
+konsul -- g01 : "jawabanGejala"
+konsul -- g02 : "jawabanGejala"
+kb -- cfg : "config snapshot"
+@enduml</pre>
+
+    <h2>4. Spesifikasi Basis Data (Firestore)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Koleksi</th>
+          <th>Deskripsi</th><th>Constraint / Index</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>uid</td><td>string</td><td>admins</td><td>Doc ID = Firebase Auth UID.</td><td>PK dokumen</td></tr>
+        <tr><td>2</td><td>email</td><td>string (email)</td><td>admins</td><td>Email login admin.</td><td>required, format email, &lt;=120</td></tr>
+        <tr><td>3</td><td>nama</td><td>string</td><td>admins</td><td>Nama tampil admin.</td><td>required, 1..80</td></tr>
+        <tr><td>4</td><td>aktif</td><td>boolean</td><td>admins</td><td>Flag akses panel admin.</td><td>required</td></tr>
+        <tr><td>5</td><td>id</td><td>string</td><td>gejala</td><td>Doc ID gejala.</td><td>PK, 1..60</td></tr>
+        <tr><td>6</td><td>kode</td><td>string</td><td>gejala</td><td>Kode singkat (G01, G02, dst.).</td><td>required, 1..20, unique sebaiknya</td></tr>
+        <tr><td>7</td><td>nama</td><td>string</td><td>gejala</td><td>Nama gejala.</td><td>required, 1..120</td></tr>
+        <tr><td>8</td><td>pertanyaanAwam</td><td>string</td><td>gejala</td><td>Pertanyaan dalam bahasa pengguna.</td><td>required, 1..240</td></tr>
+        <tr><td>9</td><td>urutan</td><td>integer</td><td>gejala</td><td>Urutan tampil pada wizard.</td><td>&gt;=0, indexed via orderBy</td></tr>
+        <tr><td>10</td><td>kelompok</td><td>string|null</td><td>gejala</td><td>Pengelompokan tampilan.</td><td>&lt;=40</td></tr>
+        <tr><td>11</td><td>aktif</td><td>boolean</td><td>gejala</td><td>Hanya gejala aktif yang dipublikasi.</td><td>required</td></tr>
+        <tr><td>12</td><td>id</td><td>string</td><td>penyakit</td><td>Doc ID penyakit.</td><td>PK, 1..60</td></tr>
+        <tr><td>13</td><td>nama</td><td>string</td><td>penyakit</td><td>Nama penyakit.</td><td>required, 1..80</td></tr>
+        <tr><td>14</td><td>deskripsi</td><td>string</td><td>penyakit</td><td>Deskripsi klinis singkat.</td><td>&lt;=2000</td></tr>
+        <tr><td>15</td><td>saran</td><td>string</td><td>penyakit</td><td>Saran penanganan.</td><td>&lt;=4000</td></tr>
+        <tr><td>16</td><td>catatanHasil</td><td>string|null</td><td>penyakit</td><td>Catatan ekstra pada halaman hasil.</td><td>&lt;=1000</td></tr>
+        <tr><td>17</td><td>urutan</td><td>integer</td><td>penyakit</td><td>Urutan tampil.</td><td>&gt;=0</td></tr>
+        <tr><td>18</td><td>aktif</td><td>boolean</td><td>penyakit</td><td>Hanya penyakit aktif yang diikutkan di snapshot.</td><td>required</td></tr>
+        <tr><td>19</td><td>gejala</td><td>array&lt;{gejalaId, bobotAhp}&gt;</td><td>penyakit</td><td>Gejala pencirinya + bobot AHP.</td><td>maks 20 item; FK gejalaId -&gt; gejala.id; bobot 0..1</td></tr>
+        <tr><td>20</td><td>ahpStatus</td><td>enum</td><td>penyakit</td><td>belum_diisi / konsisten / tidak_konsisten / kedaluwarsa.</td><td>required</td></tr>
+        <tr><td>21</td><td>id</td><td>string</td><td>red_flag</td><td>Doc ID red flag.</td><td>PK</td></tr>
+        <tr><td>22</td><td>nama</td><td>string</td><td>red_flag</td><td>Nama tanda bahaya.</td><td>required, 1..120</td></tr>
+        <tr><td>23</td><td>pertanyaanAwam</td><td>string</td><td>red_flag</td><td>Pertanyaan ya/tidak.</td><td>required, 1..240</td></tr>
+        <tr><td>24</td><td>kelompok</td><td>string|null</td><td>red_flag</td><td>Pengelompokan tampilan.</td><td>&lt;=40</td></tr>
+        <tr><td>25</td><td>urutan</td><td>integer</td><td>red_flag</td><td>Urutan tampil.</td><td>&gt;=0, indexed</td></tr>
+        <tr><td>26</td><td>aktif</td><td>boolean</td><td>red_flag</td><td>Hanya aktif yang dipublikasi.</td><td>required</td></tr>
+        <tr><td>27</td><td>n</td><td>integer</td><td>ahp</td><td>Jumlah gejala pada matriks.</td><td>0..10</td></tr>
+        <tr><td>28</td><td>gejalaIds</td><td>string[]</td><td>ahp</td><td>Daftar gejalaId urut matriks.</td><td>FK -&gt; gejala.id, 0..10</td></tr>
+        <tr><td>29</td><td>lambdaMax</td><td>number</td><td>ahp</td><td>Nilai eigen maksimum.</td><td>finite</td></tr>
+        <tr><td>30</td><td>ci</td><td>number</td><td>ahp</td><td>Consistency Index.</td><td>finite</td></tr>
+        <tr><td>31</td><td>cr</td><td>number</td><td>ahp</td><td>Consistency Ratio.</td><td>finite, &lt;=0,1 untuk konsisten</td></tr>
+        <tr><td>32</td><td>konsisten</td><td>boolean</td><td>ahp</td><td>Flag konsistensi matriks.</td><td>required</td></tr>
+        <tr><td>33</td><td>bobot</td><td>map&lt;gejalaId, number&gt;</td><td>ahp</td><td>Bobot prioritas per gejala.</td><td>FK key -&gt; gejala.id; nilai 0..1</td></tr>
+        <tr><td>34</td><td>updatedAt</td><td>Timestamp</td><td>ahp</td><td>Waktu perhitungan terakhir.</td><td>serverTimestamp</td></tr>
+        <tr><td>35</td><td>pakarNama</td><td>string</td><td>ahp/{id}/pakar</td><td>Nama pakar penilai.</td><td>1..80</td></tr>
+        <tr><td>36</td><td>pairs</td><td>map&lt;"idI_idJ", Saaty&gt;</td><td>ahp/{id}/pakar</td><td>Nilai perbandingan pasangan.</td><td>Saaty 1/9..9</td></tr>
+        <tr><td>37</td><td>draft</td><td>boolean</td><td>ahp/{id}/pakar</td><td>Draft (belum dipublikasikan).</td><td>required</td></tr>
+        <tr><td>38</td><td>cr</td><td>number</td><td>ahp/{id}/pakar</td><td>CR hasil penilaian pakar ini.</td><td>finite</td></tr>
+        <tr><td>39</td><td>cfPakarMode</td><td>enum "A|B"</td><td>config</td><td>Mode konversi bobot AHP ke CF pakar.</td><td>required</td></tr>
+        <tr><td>40</td><td>batasUmur</td><td>integer</td><td>config</td><td>Umur minimum penggunaan.</td><td>0..120</td></tr>
+        <tr><td>41</td><td>umurWaspada</td><td>integer</td><td>config</td><td>Umur peringatan ke dokter.</td><td>0..120</td></tr>
+        <tr><td>42</td><td>ambangMinimum</td><td>number</td><td>config</td><td>Persen minimum agar bukan "belum cukup".</td><td>0..100</td></tr>
+        <tr><td>43</td><td>ambangSelisih</td><td>number</td><td>config</td><td>Selisih % Top1-Top2 untuk "tumpang tindih".</td><td>0..100</td></tr>
+        <tr><td>44</td><td>topN</td><td>integer</td><td>config</td><td>Jumlah dugaan teratas yang ditampilkan.</td><td>1..10</td></tr>
+        <tr><td>45</td><td>skalaCfUser</td><td>array&lt;{label,nilai}&gt;</td><td>config</td><td>Skala CF pengguna (0..1).</td><td>2..10 item</td></tr>
+        <tr><td>46</td><td>tanyaLamaKeluhan</td><td>boolean</td><td>config</td><td>Apakah menanyakan lama keluhan.</td><td>required</td></tr>
+        <tr><td>47</td><td>batasLamaKeluhanHari</td><td>integer|null</td><td>config</td><td>Batas lama keluhan untuk peringatan.</td><td>0..3650</td></tr>
+        <tr><td>48</td><td>teksDisclaimer</td><td>string</td><td>config</td><td>Teks disclaimer hasil.</td><td>1..2000</td></tr>
+        <tr><td>49</td><td>teksTandaBahaya</td><td>string</td><td>config</td><td>Teks peringatan tanda bahaya.</td><td>1..2000</td></tr>
+        <tr><td>50</td><td>teksPeringatanUmur</td><td>string</td><td>config</td><td>Teks peringatan untuk umur waspada.</td><td>1..2000</td></tr>
+        <tr><td>51</td><td>teksPeringatanLama</td><td>string</td><td>config</td><td>Teks peringatan lama keluhan.</td><td>1..2000</td></tr>
+        <tr><td>52</td><td>kbVersion</td><td>integer</td><td>config</td><td>Versi KB terakhir yang terbit.</td><td>&gt;=0</td></tr>
+        <tr><td>53</td><td>updatedAt</td><td>Timestamp</td><td>config</td><td>Waktu perubahan konfigurasi.</td><td>serverTimestamp</td></tr>
+        <tr><td>54</td><td>updatedBy</td><td>string|null</td><td>config</td><td>UID admin yang mengubah.</td><td>FK -&gt; admins.uid</td></tr>
+        <tr><td>55</td><td>version</td><td>integer</td><td>kb</td><td>Versi snapshot KB.</td><td>&gt;=1</td></tr>
+        <tr><td>56</td><td>publishedAt</td><td>Timestamp</td><td>kb</td><td>Waktu publikasi.</td><td>serverTimestamp</td></tr>
+        <tr><td>57</td><td>config</td><td>embed KonfigurasiAplikasi</td><td>kb</td><td>Salinan konfigurasi saat publish.</td><td>required</td></tr>
+        <tr><td>58</td><td>penyakit[]</td><td>array embed Penyakit</td><td>kb</td><td>Snapshot penyakit terbit.</td><td>maks 50</td></tr>
+        <tr><td>59</td><td>gejala[]</td><td>array embed Gejala</td><td>kb</td><td>Snapshot gejala terbit.</td><td>maks 60</td></tr>
+        <tr><td>60</td><td>redFlag[]</td><td>array embed RedFlag</td><td>kb</td><td>Snapshot tanda bahaya terbit.</td><td>maks 30</td></tr>
+        <tr><td>61</td><td>skalaCfUser[]</td><td>array embed</td><td>kb</td><td>Skala CF yang berlaku.</td><td>2..10</td></tr>
+        <tr><td>62</td><td>waktu</td><td>Timestamp</td><td>konsultasi</td><td>Waktu submit konsultasi.</td><td>required, indexed desc (query utama)</td></tr>
+        <tr><td>63</td><td>umur</td><td>integer</td><td>konsultasi</td><td>Umur pengguna.</td><td>0..120</td></tr>
+        <tr><td>64</td><td>jenisKelamin</td><td>enum "L|P|T"</td><td>konsultasi</td><td>Jenis kelamin.</td><td>indexed (filter)</td></tr>
+        <tr><td>65</td><td>lamaKeluhanHari</td><td>integer|null</td><td>konsultasi</td><td>Lama keluhan dalam hari.</td><td>0..3650</td></tr>
+        <tr><td>66</td><td>kbVersion</td><td>integer</td><td>konsultasi</td><td>Versi KB saat konsultasi.</td><td>&gt;=1; FK -&gt; kb.version</td></tr>
+        <tr><td>67</td><td>cfMode</td><td>enum "A|B"</td><td>konsultasi</td><td>Mode CF yang berlaku saat itu.</td><td>required</td></tr>
+        <tr><td>68</td><td>jawabanGejala</td><td>map&lt;gejalaId, cfUser&gt;</td><td>konsultasi</td><td>Jawaban gejala pengguna.</td><td>FK key -&gt; gejala.id; nilai 0..1</td></tr>
+        <tr><td>69</td><td>redFlagYa</td><td>string[]</td><td>konsultasi</td><td>Daftar red flag yang dijawab Ya.</td><td>FK -&gt; red_flag.id; maks 30</td></tr>
+        <tr><td>70</td><td>adaRedFlag</td><td>boolean</td><td>konsultasi</td><td>Flag "ada" supaya mudah difilter.</td><td>indexed</td></tr>
+        <tr><td>71</td><td>hasil[]</td><td>array embed HasilDugaan</td><td>konsultasi</td><td>Top-N dugaan + persen.</td><td>maks 3; FK penyakitId -&gt; penyakit.id</td></tr>
+        <tr><td>72</td><td>status</td><td>enum</td><td>konsultasi</td><td>ok / belum_cukup / tumpang_tindih.</td><td>required</td></tr>
+        <tr><td>73</td><td>diagnosisDokter</td><td>string|null</td><td>konsultasi</td><td>Catatan diagnosis dokter.</td><td>&lt;=1000</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>

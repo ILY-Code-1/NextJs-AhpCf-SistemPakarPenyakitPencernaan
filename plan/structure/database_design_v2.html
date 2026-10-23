@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Desain Basis Data Relasional (v2) · Gut Analysis Lab</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #0f172a; }
+      h1 { color: #0f766e; }
+      h2 { color: #134e4a; margin-top: 32px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+      h3 { color: #0f766e; margin-top: 20px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+      th, td { border: 1px solid #e2e8f0; padding: 7px 10px; text-align: left; vertical-align: top; font-size: 13px; }
+      th { background: #f0fdfa; color: #134e4a; }
+      pre.plantuml { background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+      p.meta { color: #64748b; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Desain Basis Data Relasional (v2) · Gut Analysis Lab</h1>
+    <p class="meta">
+      Dokumen ini memetakan model Firestore (v1) ke desain relasional (ERD &rarr; LRS) agar
+      dapat diterapkan ke RDBMS (PostgreSQL/MySQL). Nama entitas, atribut, PK, dan FK
+      konsisten antar bagian ERD, LRS, dan Spesifikasi Basis Data.
+    </p>
+
+    <h2>1. Entity Relationship Diagram (ERD)</h2>
+    <p>
+      Entitas utama: <strong>Admin</strong>, <strong>Gejala</strong>, <strong>Penyakit</strong>,
+      <strong>RedFlag</strong>, <strong>MatriksAHP</strong>, <strong>PenilaianPakar</strong>,
+      <strong>KonfigurasiAplikasi</strong>, <strong>KnowledgeBase</strong>, dan
+      <strong>Konsultasi</strong>. Relasi utama: Penyakit &lt;many-to-many&gt; Gejala
+      (via <code>PenyakitGejala</code>, menyimpan <code>bobotAhp</code>), Penyakit &lt;1:1&gt;
+      MatriksAHP, MatriksAHP &lt;1:N&gt; PenilaianPakar, Konsultasi &lt;1:N&gt; JawabanGejala,
+      Konsultasi &lt;M:N&gt; RedFlag (via <code>KonsultasiRedFlag</code>), dan Konsultasi
+      &lt;1:N&gt; HasilDugaan (merujuk Penyakit).
+    </p>
+    <pre class="plantuml">@startuml ErdGutAnalysisLab
+hide circle
+skinparam linetype ortho
+
+entity Admin {
+  * uid : varchar(60) &lt;&lt;PK&gt;&gt;
+  --
+  + email : varchar(120) &lt;&lt;NN&gt;&gt;
+  + nama : varchar(80) &lt;&lt;NN&gt;&gt;
+  + aktif : boolean &lt;&lt;NN&gt;&gt;
+}
+
+entity Gejala {
+  * id : varchar(60) &lt;&lt;PK&gt;&gt;
+  --
+  + kode : varchar(20) &lt;&lt;NN&gt;&gt;
+  + nama : varchar(120) &lt;&lt;NN&gt;&gt;
+  + pertanyaanAwam : varchar(240) &lt;&lt;NN&gt;&gt;
+  + urutan : int &lt;&lt;NN&gt;&gt;
+  kelompok : varchar(40)
+  + aktif : boolean &lt;&lt;NN&gt;&gt;
+}
+
+entity Penyakit {
+  * id : varchar(60) &lt;&lt;PK&gt;&gt;
+  --
+  + nama : varchar(80) &lt;&lt;NN&gt;&gt;
+  deskripsi : varchar(2000)
+  saran : varchar(4000)
+  catatanHasil : varchar(1000)
+  + urutan : int &lt;&lt;NN&gt;&gt;
+  + aktif : boolean &lt;&lt;NN&gt;&gt;
+  + ahpStatus : varchar(20) &lt;&lt;NN&gt;&gt;
+}
+
+entity PenyakitGejala {
+  * penyakitId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * gejalaId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  --
+  + bobotAhp : decimal(5,4) &lt;&lt;NN&gt;&gt;
+}
+
+entity RedFlag {
+  * id : varchar(60) &lt;&lt;PK&gt;&gt;
+  --
+  + nama : varchar(120) &lt;&lt;NN&gt;&gt;
+  + pertanyaanAwam : varchar(240) &lt;&lt;NN&gt;&gt;
+  kelompok : varchar(40)
+  + urutan : int &lt;&lt;NN&gt;&gt;
+  + aktif : boolean &lt;&lt;NN&gt;&gt;
+}
+
+entity MatriksAHP {
+  * penyakitId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  --
+  + n : int &lt;&lt;NN&gt;&gt;
+  + lambdaMax : decimal(10,6) &lt;&lt;NN&gt;&gt;
+  + ci : decimal(10,6) &lt;&lt;NN&gt;&gt;
+  + cr : decimal(10,6) &lt;&lt;NN&gt;&gt;
+  + konsisten : boolean &lt;&lt;NN&gt;&gt;
+  + updatedAt : timestamp &lt;&lt;NN&gt;&gt;
+}
+
+entity BobotAhpGejala {
+  * penyakitId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * gejalaId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  --
+  + bobot : decimal(5,4) &lt;&lt;NN&gt;&gt;
+}
+
+entity PenilaianPakar {
+  * penyakitId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * pakarId : varchar(60) &lt;&lt;PK&gt;&gt;
+  --
+  + pakarNama : varchar(80) &lt;&lt;NN&gt;&gt;
+  + draft : boolean &lt;&lt;NN&gt;&gt;
+  + cr : decimal(10,6) &lt;&lt;NN&gt;&gt;
+  + updatedAt : timestamp &lt;&lt;NN&gt;&gt;
+}
+
+entity PenilaianPair {
+  * penyakitId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * pakarId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * gejalaIdI : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * gejalaIdJ : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  --
+  + nilaiSaaty : decimal(6,4) &lt;&lt;NN&gt;&gt;
+}
+
+entity KonfigurasiAplikasi {
+  * id : varchar(10) &lt;&lt;PK&gt;&gt; "singleton: 'app'"
+  --
+  + cfPakarMode : char(1) &lt;&lt;NN&gt;&gt;
+  + batasUmur : int &lt;&lt;NN&gt;&gt;
+  + umurWaspada : int &lt;&lt;NN&gt;&gt;
+  + ambangMinimum : decimal(5,2) &lt;&lt;NN&gt;&gt;
+  + ambangSelisih : decimal(5,2) &lt;&lt;NN&gt;&gt;
+  + topN : int &lt;&lt;NN&gt;&gt;
+  + tanyaLamaKeluhan : boolean &lt;&lt;NN&gt;&gt;
+  batasLamaKeluhanHari : int
+  + teksDisclaimer : text &lt;&lt;NN&gt;&gt;
+  + teksTandaBahaya : text &lt;&lt;NN&gt;&gt;
+  + teksPeringatanUmur : text &lt;&lt;NN&gt;&gt;
+  + teksPeringatanLama : text &lt;&lt;NN&gt;&gt;
+  + kbVersion : int &lt;&lt;NN&gt;&gt;
+  + updatedAt : timestamp &lt;&lt;NN&gt;&gt;
+  updatedBy : varchar(60) &lt;&lt;FK&gt;&gt;
+}
+
+entity SkalaCfUser {
+  * configId : varchar(10) &lt;&lt;PK,FK&gt;&gt;
+  * urutan : int &lt;&lt;PK&gt;&gt;
+  --
+  + label : varchar(40) &lt;&lt;NN&gt;&gt;
+  + nilai : decimal(4,3) &lt;&lt;NN&gt;&gt;
+}
+
+entity KnowledgeBase {
+  * version : int &lt;&lt;PK&gt;&gt;
+  --
+  + publishedAt : timestamp &lt;&lt;NN&gt;&gt;
+  + configSnapshot : jsonb &lt;&lt;NN&gt;&gt;
+}
+
+entity Konsultasi {
+  * id : varchar(60) &lt;&lt;PK&gt;&gt;
+  --
+  + waktu : timestamp &lt;&lt;NN&gt;&gt;
+  + umur : int &lt;&lt;NN&gt;&gt;
+  + jenisKelamin : char(1) &lt;&lt;NN&gt;&gt;
+  lamaKeluhanHari : int
+  + kbVersion : int &lt;&lt;FK,NN&gt;&gt;
+  + cfMode : char(1) &lt;&lt;NN&gt;&gt;
+  + adaRedFlag : boolean &lt;&lt;NN&gt;&gt;
+  + status : varchar(20) &lt;&lt;NN&gt;&gt;
+  diagnosisDokter : varchar(1000)
+}
+
+entity JawabanGejala {
+  * konsultasiId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * gejalaId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  --
+  + cfUser : decimal(4,3) &lt;&lt;NN&gt;&gt;
+}
+
+entity KonsultasiRedFlag {
+  * konsultasiId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * redFlagId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+}
+
+entity HasilDugaan {
+  * konsultasiId : varchar(60) &lt;&lt;PK,FK&gt;&gt;
+  * peringkat : int &lt;&lt;PK&gt;&gt;
+  --
+  + penyakitId : varchar(60) &lt;&lt;FK,NN&gt;&gt;
+  + penyakitNama : varchar(80) &lt;&lt;NN&gt;&gt;
+  + persen : decimal(5,2) &lt;&lt;NN&gt;&gt;
+}
+
+Penyakit ||--o{ PenyakitGejala : "memiliki ciri"
+Gejala   ||--o{ PenyakitGejala : "menjadi ciri"
+Penyakit ||--|| MatriksAHP : "memiliki matriks"
+MatriksAHP ||--o{ BobotAhpGejala : "bobot per gejala"
+Gejala   ||--o{ BobotAhpGejala : "diberi bobot"
+MatriksAHP ||--o{ PenilaianPakar : "disusun pakar"
+PenilaianPakar ||--o{ PenilaianPair : "berisi pasangan"
+Gejala   ||--o{ PenilaianPair : "pasangan i"
+Gejala   ||--o{ PenilaianPair : "pasangan j"
+KonfigurasiAplikasi ||--o{ SkalaCfUser : "skala CF"
+Admin   |o--o{ KonfigurasiAplikasi : "memperbarui"
+KnowledgeBase ||--o{ Konsultasi : "berlaku pada"
+Konsultasi ||--o{ JawabanGejala : "menyimpan jawaban"
+Gejala   ||--o{ JawabanGejala : "dijawab"
+Konsultasi ||--o{ KonsultasiRedFlag : "menyertakan"
+RedFlag  ||--o{ KonsultasiRedFlag : "disertakan"
+Konsultasi ||--o{ HasilDugaan : "menghasilkan"
+Penyakit ||--o{ HasilDugaan : "dirujuk hasil"
+@enduml</pre>
+
+    <h2>2. Transformasi ERD ke LRS (Logical Record Structure)</h2>
+    <p>
+      Berikut keputusan transformasi yang diterapkan pada tiap relasi:
+    </p>
+    <ul>
+      <li>
+        <strong>Penyakit &harr; Gejala (M:N dengan atribut <code>bobotAhp</code>)</strong> &rarr;
+        dibuat tabel junction <code>PenyakitGejala</code> dengan PK gabungan
+        (<code>penyakitId</code>, <code>gejalaId</code>) + atribut <code>bobotAhp</code>.
+      </li>
+      <li>
+        <strong>Penyakit &harr; MatriksAHP (1:1)</strong> &rarr; <code>MatriksAHP</code> memakai
+        <code>penyakitId</code> sebagai PK sekaligus FK ke <code>Penyakit</code> (identifying
+        relationship).
+      </li>
+      <li>
+        <strong>MatriksAHP &harr; BobotPerGejala (multivalued map <code>bobot</code>)</strong>
+        &rarr; multivalued attribute dinormalisasi menjadi tabel <code>BobotAhpGejala</code>
+        dengan PK (<code>penyakitId</code>, <code>gejalaId</code>).
+      </li>
+      <li>
+        <strong>MatriksAHP &harr; PenilaianPakar (1:N)</strong> &rarr; <code>PenilaianPakar</code>
+        menyimpan FK <code>penyakitId</code> + PK gabungan
+        (<code>penyakitId</code>, <code>pakarId</code>).
+      </li>
+      <li>
+        <strong>PenilaianPakar &harr; Pair (multivalued map <code>pairs</code>)</strong> &rarr;
+        multivalued attribute dinormalisasi menjadi tabel <code>PenilaianPair</code>
+        dengan PK (<code>penyakitId</code>, <code>pakarId</code>, <code>gejalaIdI</code>,
+        <code>gejalaIdJ</code>).
+      </li>
+      <li>
+        <strong>KonfigurasiAplikasi &harr; SkalaCfUser (multivalued array)</strong> &rarr;
+        multivalued attribute dinormalisasi menjadi tabel <code>SkalaCfUser</code> dengan PK
+        (<code>configId</code>, <code>urutan</code>).
+      </li>
+      <li>
+        <strong>Konsultasi &harr; Gejala (M:N dengan atribut <code>cfUser</code>)</strong>
+        &rarr; tabel junction <code>JawabanGejala</code>.
+      </li>
+      <li>
+        <strong>Konsultasi &harr; RedFlag (M:N tanpa atribut)</strong> &rarr; tabel junction
+        <code>KonsultasiRedFlag</code>.
+      </li>
+      <li>
+        <strong>Konsultasi &harr; Penyakit (1:N via Top-N hasil)</strong> &rarr; tabel
+        <code>HasilDugaan</code> dengan PK (<code>konsultasiId</code>, <code>peringkat</code>).
+      </li>
+      <li>
+        <strong>Konsultasi &harr; KnowledgeBase</strong> &rarr; FK sederhana
+        <code>kbVersion</code> pada sisi "many" (Konsultasi).
+      </li>
+      <li>
+        <strong>Admin &harr; KonfigurasiAplikasi</strong> &rarr; FK nullable
+        <code>updatedBy</code> pada <code>KonfigurasiAplikasi</code>.
+      </li>
+    </ul>
+    <pre class="plantuml">@startuml LrsTransformasi
+hide empty members
+skinparam classAttributeIconSize 0
+
+class Admin &lt;&lt;Table&gt;&gt; {
+  + PK uid : varchar(60)
+  - email : varchar(120)
+  - nama : varchar(80)
+  - aktif : boolean
+}
+
+class Gejala &lt;&lt;Table&gt;&gt; {
+  + PK id : varchar(60)
+  - kode : varchar(20)
+  - nama : varchar(120)
+  - pertanyaanAwam : varchar(240)
+  - urutan : int
+  - kelompok : varchar(40)
+  - aktif : boolean
+}
+
+class Penyakit &lt;&lt;Table&gt;&gt; {
+  + PK id : varchar(60)
+  - nama : varchar(80)
+  - deskripsi : varchar(2000)
+  - saran : varchar(4000)
+  - catatanHasil : varchar(1000)
+  - urutan : int
+  - aktif : boolean
+  - ahpStatus : varchar(20)
+}
+
+class PenyakitGejala &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId : varchar(60)
+  + PK FK gejalaId : varchar(60)
+  - bobotAhp : decimal(5,4)
+}
+
+class RedFlag &lt;&lt;Table&gt;&gt; {
+  + PK id : varchar(60)
+  - nama : varchar(120)
+  - pertanyaanAwam : varchar(240)
+  - kelompok : varchar(40)
+  - urutan : int
+  - aktif : boolean
+}
+
+class MatriksAHP &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId : varchar(60)
+  - n : int
+  - lambdaMax : decimal(10,6)
+  - ci : decimal(10,6)
+  - cr : decimal(10,6)
+  - konsisten : boolean
+  - updatedAt : timestamp
+}
+
+class BobotAhpGejala &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId : varchar(60)
+  + PK FK gejalaId : varchar(60)
+  - bobot : decimal(5,4)
+}
+
+class PenilaianPakar &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId : varchar(60)
+  + PK pakarId : varchar(60)
+  - pakarNama : varchar(80)
+  - draft : boolean
+  - cr : decimal(10,6)
+  - updatedAt : timestamp
+}
+
+class PenilaianPair &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId : varchar(60)
+  + PK FK pakarId : varchar(60)
+  + PK FK gejalaIdI : varchar(60)
+  + PK FK gejalaIdJ : varchar(60)
+  - nilaiSaaty : decimal(6,4)
+}
+
+class KonfigurasiAplikasi &lt;&lt;Table&gt;&gt; {
+  + PK id : varchar(10)
+  - cfPakarMode : char(1)
+  - batasUmur : int
+  - umurWaspada : int
+  - ambangMinimum : decimal(5,2)
+  - ambangSelisih : decimal(5,2)
+  - topN : int
+  - tanyaLamaKeluhan : boolean
+  - batasLamaKeluhanHari : int
+  - teksDisclaimer : text
+  - teksTandaBahaya : text
+  - teksPeringatanUmur : text
+  - teksPeringatanLama : text
+  - kbVersion : int
+  - updatedAt : timestamp
+  # FK updatedBy : varchar(60)
+}
+
+class SkalaCfUser &lt;&lt;Table&gt;&gt; {
+  + PK FK configId : varchar(10)
+  + PK urutan : int
+  - label : varchar(40)
+  - nilai : decimal(4,3)
+}
+
+class KnowledgeBase &lt;&lt;Table&gt;&gt; {
+  + PK version : int
+  - publishedAt : timestamp
+  - configSnapshot : jsonb
+}
+
+class Konsultasi &lt;&lt;Table&gt;&gt; {
+  + PK id : varchar(60)
+  - waktu : timestamp
+  - umur : int
+  - jenisKelamin : char(1)
+  - lamaKeluhanHari : int
+  # FK kbVersion : int
+  - cfMode : char(1)
+  - adaRedFlag : boolean
+  - status : varchar(20)
+  - diagnosisDokter : varchar(1000)
+}
+
+class JawabanGejala &lt;&lt;Table&gt;&gt; {
+  + PK FK konsultasiId : varchar(60)
+  + PK FK gejalaId : varchar(60)
+  - cfUser : decimal(4,3)
+}
+
+class KonsultasiRedFlag &lt;&lt;Table&gt;&gt; {
+  + PK FK konsultasiId : varchar(60)
+  + PK FK redFlagId : varchar(60)
+}
+
+class HasilDugaan &lt;&lt;Table&gt;&gt; {
+  + PK FK konsultasiId : varchar(60)
+  + PK peringkat : int
+  # FK penyakitId : varchar(60)
+  - penyakitNama : varchar(80)
+  - persen : decimal(5,2)
+}
+
+Penyakit --&gt; PenyakitGejala
+Gejala   --&gt; PenyakitGejala
+Penyakit --&gt; MatriksAHP
+MatriksAHP --&gt; BobotAhpGejala
+Gejala    --&gt; BobotAhpGejala
+MatriksAHP --&gt; PenilaianPakar
+PenilaianPakar --&gt; PenilaianPair
+Gejala    --&gt; PenilaianPair
+KonfigurasiAplikasi --&gt; SkalaCfUser
+Admin --&gt; KonfigurasiAplikasi
+KnowledgeBase --&gt; Konsultasi
+Konsultasi --&gt; JawabanGejala
+Gejala    --&gt; JawabanGejala
+Konsultasi --&gt; KonsultasiRedFlag
+RedFlag   --&gt; KonsultasiRedFlag
+Konsultasi --&gt; HasilDugaan
+Penyakit  --&gt; HasilDugaan
+@enduml</pre>
+
+    <h2>3. Logical Record Structure (LRS) &mdash; Final</h2>
+    <p>LRS final tanpa anotasi proses transformasi, siap diturunkan menjadi DDL.</p>
+    <pre class="plantuml">@startuml LrsFinal
+hide empty members
+skinparam classAttributeIconSize 0
+
+class Admin &lt;&lt;Table&gt;&gt; {
+  + PK uid
+  - email
+  - nama
+  - aktif
+}
+
+class Gejala &lt;&lt;Table&gt;&gt; {
+  + PK id
+  - kode
+  - nama
+  - pertanyaanAwam
+  - urutan
+  - kelompok
+  - aktif
+}
+
+class Penyakit &lt;&lt;Table&gt;&gt; {
+  + PK id
+  - nama
+  - deskripsi
+  - saran
+  - catatanHasil
+  - urutan
+  - aktif
+  - ahpStatus
+}
+
+class PenyakitGejala &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId
+  + PK FK gejalaId
+  - bobotAhp
+}
+
+class RedFlag &lt;&lt;Table&gt;&gt; {
+  + PK id
+  - nama
+  - pertanyaanAwam
+  - kelompok
+  - urutan
+  - aktif
+}
+
+class MatriksAHP &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId
+  - n
+  - lambdaMax
+  - ci
+  - cr
+  - konsisten
+  - updatedAt
+}
+
+class BobotAhpGejala &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId
+  + PK FK gejalaId
+  - bobot
+}
+
+class PenilaianPakar &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId
+  + PK pakarId
+  - pakarNama
+  - draft
+  - cr
+  - updatedAt
+}
+
+class PenilaianPair &lt;&lt;Table&gt;&gt; {
+  + PK FK penyakitId
+  + PK FK pakarId
+  + PK FK gejalaIdI
+  + PK FK gejalaIdJ
+  - nilaiSaaty
+}
+
+class KonfigurasiAplikasi &lt;&lt;Table&gt;&gt; {
+  + PK id
+  - cfPakarMode
+  - batasUmur
+  - umurWaspada
+  - ambangMinimum
+  - ambangSelisih
+  - topN
+  - tanyaLamaKeluhan
+  - batasLamaKeluhanHari
+  - teksDisclaimer
+  - teksTandaBahaya
+  - teksPeringatanUmur
+  - teksPeringatanLama
+  - kbVersion
+  - updatedAt
+  # FK updatedBy
+}
+
+class SkalaCfUser &lt;&lt;Table&gt;&gt; {
+  + PK FK configId
+  + PK urutan
+  - label
+  - nilai
+}
+
+class KnowledgeBase &lt;&lt;Table&gt;&gt; {
+  + PK version
+  - publishedAt
+  - configSnapshot
+}
+
+class Konsultasi &lt;&lt;Table&gt;&gt; {
+  + PK id
+  - waktu
+  - umur
+  - jenisKelamin
+  - lamaKeluhanHari
+  # FK kbVersion
+  - cfMode
+  - adaRedFlag
+  - status
+  - diagnosisDokter
+}
+
+class JawabanGejala &lt;&lt;Table&gt;&gt; {
+  + PK FK konsultasiId
+  + PK FK gejalaId
+  - cfUser
+}
+
+class KonsultasiRedFlag &lt;&lt;Table&gt;&gt; {
+  + PK FK konsultasiId
+  + PK FK redFlagId
+}
+
+class HasilDugaan &lt;&lt;Table&gt;&gt; {
+  + PK FK konsultasiId
+  + PK peringkat
+  # FK penyakitId
+  - penyakitNama
+  - persen
+}
+
+Penyakit "1" --&gt; "*" PenyakitGejala
+Gejala   "1" --&gt; "*" PenyakitGejala
+Penyakit "1" --&gt; "1" MatriksAHP
+MatriksAHP "1" --&gt; "*" BobotAhpGejala
+Gejala    "1" --&gt; "*" BobotAhpGejala
+MatriksAHP "1" --&gt; "*" PenilaianPakar
+PenilaianPakar "1" --&gt; "*" PenilaianPair
+Gejala    "1" --&gt; "*" PenilaianPair
+KonfigurasiAplikasi "1" --&gt; "*" SkalaCfUser
+Admin "0..1" --&gt; "*" KonfigurasiAplikasi
+KnowledgeBase "1" --&gt; "*" Konsultasi
+Konsultasi "1" --&gt; "*" JawabanGejala
+Gejala    "1" --&gt; "*" JawabanGejala
+Konsultasi "1" --&gt; "*" KonsultasiRedFlag
+RedFlag   "1" --&gt; "*" KonsultasiRedFlag
+Konsultasi "1" --&gt; "0..3" HasilDugaan
+Penyakit  "1" --&gt; "*" HasilDugaan
+@enduml</pre>
+
+    <h2>4. Spesifikasi Basis Data</h2>
+
+    <h3>Tabel: Admin</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>uid</td><td>varchar</td><td>60</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Firebase Auth UID sebagai identitas admin.</td></tr>
+        <tr><td>2</td><td>email</td><td>varchar</td><td>120</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Email login.</td></tr>
+        <tr><td>3</td><td>nama</td><td>varchar</td><td>80</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Nama tampil.</td></tr>
+        <tr><td>4</td><td>aktif</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>true</td><td>Dapat masuk panel admin.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: Gejala</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>id</td><td>varchar</td><td>60</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Identitas gejala.</td></tr>
+        <tr><td>2</td><td>kode</td><td>varchar</td><td>20</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Kode singkat (G01, G02, dst.).</td></tr>
+        <tr><td>3</td><td>nama</td><td>varchar</td><td>120</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Nama gejala.</td></tr>
+        <tr><td>4</td><td>pertanyaanAwam</td><td>varchar</td><td>240</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Pertanyaan bahasa pengguna.</td></tr>
+        <tr><td>5</td><td>urutan</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Urutan tampilan.</td></tr>
+        <tr><td>6</td><td>kelompok</td><td>varchar</td><td>40</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>NULL</td><td>Kelompok UI.</td></tr>
+        <tr><td>7</td><td>aktif</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>true</td><td>Hanya aktif yang masuk snapshot.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: Penyakit</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>id</td><td>varchar</td><td>60</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Identitas penyakit.</td></tr>
+        <tr><td>2</td><td>nama</td><td>varchar</td><td>80</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Nama penyakit.</td></tr>
+        <tr><td>3</td><td>deskripsi</td><td>varchar</td><td>2000</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>NULL</td><td>Deskripsi klinis singkat.</td></tr>
+        <tr><td>4</td><td>saran</td><td>varchar</td><td>4000</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>NULL</td><td>Saran penanganan.</td></tr>
+        <tr><td>5</td><td>catatanHasil</td><td>varchar</td><td>1000</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>NULL</td><td>Catatan ekstra halaman hasil.</td></tr>
+        <tr><td>6</td><td>urutan</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Urutan tampil.</td></tr>
+        <tr><td>7</td><td>aktif</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>true</td><td>Diikutkan di snapshot.</td></tr>
+        <tr><td>8</td><td>ahpStatus</td><td>varchar</td><td>20</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>'belum_diisi'</td><td>belum_diisi / konsisten / tidak_konsisten / kedaluwarsa.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: PenyakitGejala</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>penyakitId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Penyakit.id</td><td>NOT NULL</td><td>&mdash;</td><td>Penyakit pemilik relasi.</td></tr>
+        <tr><td>2</td><td>gejalaId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Gejala.id</td><td>NOT NULL</td><td>&mdash;</td><td>Gejala pencirinya.</td></tr>
+        <tr><td>3</td><td>bobotAhp</td><td>decimal</td><td>5,4</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Bobot AHP terpublish, 0..1.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: RedFlag</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>id</td><td>varchar</td><td>60</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Identitas tanda bahaya.</td></tr>
+        <tr><td>2</td><td>nama</td><td>varchar</td><td>120</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Nama tanda bahaya.</td></tr>
+        <tr><td>3</td><td>pertanyaanAwam</td><td>varchar</td><td>240</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Pertanyaan ya/tidak.</td></tr>
+        <tr><td>4</td><td>kelompok</td><td>varchar</td><td>40</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>NULL</td><td>Pengelompokan tampilan.</td></tr>
+        <tr><td>5</td><td>urutan</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Urutan tampilan.</td></tr>
+        <tr><td>6</td><td>aktif</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>true</td><td>Hanya aktif yang masuk snapshot.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: MatriksAHP</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>penyakitId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Penyakit.id</td><td>NOT NULL</td><td>&mdash;</td><td>Identitas penyakit pemilik.</td></tr>
+        <tr><td>2</td><td>n</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Jumlah gejala dalam matriks.</td></tr>
+        <tr><td>3</td><td>lambdaMax</td><td>decimal</td><td>10,6</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Nilai eigen maksimum.</td></tr>
+        <tr><td>4</td><td>ci</td><td>decimal</td><td>10,6</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Consistency Index.</td></tr>
+        <tr><td>5</td><td>cr</td><td>decimal</td><td>10,6</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Consistency Ratio (konsisten jika &le; 0,1).</td></tr>
+        <tr><td>6</td><td>konsisten</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>false</td><td>Flag konsistensi matriks.</td></tr>
+        <tr><td>7</td><td>updatedAt</td><td>timestamp</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>now()</td><td>Waktu perhitungan terakhir.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: BobotAhpGejala</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>penyakitId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>MatriksAHP.penyakitId</td><td>NOT NULL</td><td>&mdash;</td><td>Identitas matriks pemilik.</td></tr>
+        <tr><td>2</td><td>gejalaId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Gejala.id</td><td>NOT NULL</td><td>&mdash;</td><td>Gejala yang diberi bobot.</td></tr>
+        <tr><td>3</td><td>bobot</td><td>decimal</td><td>5,4</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Bobot prioritas 0..1 untuk gejala.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: PenilaianPakar</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>penyakitId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>MatriksAHP.penyakitId</td><td>NOT NULL</td><td>&mdash;</td><td>Matriks AHP yang dinilai.</td></tr>
+        <tr><td>2</td><td>pakarId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>'utama'</td><td>Identitas pakar penilai.</td></tr>
+        <tr><td>3</td><td>pakarNama</td><td>varchar</td><td>80</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Nama pakar.</td></tr>
+        <tr><td>4</td><td>draft</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>true</td><td>Masih draft (belum dipublikasikan).</td></tr>
+        <tr><td>5</td><td>cr</td><td>decimal</td><td>10,6</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>CR penilaian pakar.</td></tr>
+        <tr><td>6</td><td>updatedAt</td><td>timestamp</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>now()</td><td>Waktu modifikasi terakhir.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: PenilaianPair</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>penyakitId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>PenilaianPakar.penyakitId</td><td>NOT NULL</td><td>&mdash;</td><td>Matriks pemilik.</td></tr>
+        <tr><td>2</td><td>pakarId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>PenilaianPakar.pakarId</td><td>NOT NULL</td><td>&mdash;</td><td>Pakar penilai.</td></tr>
+        <tr><td>3</td><td>gejalaIdI</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Gejala.id</td><td>NOT NULL</td><td>&mdash;</td><td>Gejala pasangan i.</td></tr>
+        <tr><td>4</td><td>gejalaIdJ</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Gejala.id</td><td>NOT NULL</td><td>&mdash;</td><td>Gejala pasangan j (j &gt; i).</td></tr>
+        <tr><td>5</td><td>nilaiSaaty</td><td>decimal</td><td>6,4</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>1</td><td>Nilai perbandingan Saaty 1/9..9.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: KonfigurasiAplikasi</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>id</td><td>varchar</td><td>10</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>'app'</td><td>Singleton; selalu 'app'.</td></tr>
+        <tr><td>2</td><td>updatedBy</td><td>varchar</td><td>60</td><td>&mdash;</td><td>Admin.uid</td><td>NULL</td><td>NULL</td><td>UID admin yang mengubah.</td></tr>
+        <tr><td>3</td><td>cfPakarMode</td><td>char</td><td>1</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>'B'</td><td>Mode konversi bobot AHP ke CF pakar ('A' atau 'B').</td></tr>
+        <tr><td>4</td><td>batasUmur</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>18</td><td>Umur minimum penggunaan.</td></tr>
+        <tr><td>5</td><td>umurWaspada</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>50</td><td>Umur peringatan tambahan.</td></tr>
+        <tr><td>6</td><td>ambangMinimum</td><td>decimal</td><td>5,2</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>40</td><td>% minimum agar status bukan "belum cukup".</td></tr>
+        <tr><td>7</td><td>ambangSelisih</td><td>decimal</td><td>5,2</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>4</td><td>Selisih Top-1 vs Top-2 untuk "tumpang tindih".</td></tr>
+        <tr><td>8</td><td>topN</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>3</td><td>Jumlah dugaan teratas.</td></tr>
+        <tr><td>9</td><td>tanyaLamaKeluhan</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>true</td><td>Apakah menanyakan lama keluhan.</td></tr>
+        <tr><td>10</td><td>batasLamaKeluhanHari</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>7</td><td>Batas lama keluhan untuk peringatan.</td></tr>
+        <tr><td>11</td><td>teksDisclaimer</td><td>text</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Teks disclaimer halaman hasil.</td></tr>
+        <tr><td>12</td><td>teksTandaBahaya</td><td>text</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Teks peringatan tanda bahaya.</td></tr>
+        <tr><td>13</td><td>teksPeringatanUmur</td><td>text</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Teks peringatan untuk umur waspada.</td></tr>
+        <tr><td>14</td><td>teksPeringatanLama</td><td>text</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Teks peringatan lama keluhan.</td></tr>
+        <tr><td>15</td><td>kbVersion</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Versi KB terakhir yang dipublikasi.</td></tr>
+        <tr><td>16</td><td>updatedAt</td><td>timestamp</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>now()</td><td>Waktu perubahan konfigurasi.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: SkalaCfUser</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>configId</td><td>varchar</td><td>10</td><td>&#10003;</td><td>KonfigurasiAplikasi.id</td><td>NOT NULL</td><td>'app'</td><td>Mengacu config aktif.</td></tr>
+        <tr><td>2</td><td>urutan</td><td>int</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Urutan item skala.</td></tr>
+        <tr><td>3</td><td>label</td><td>varchar</td><td>40</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Label pilihan (mis. "Jarang").</td></tr>
+        <tr><td>4</td><td>nilai</td><td>decimal</td><td>4,3</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Nilai CF pengguna 0..1.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: KnowledgeBase</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>version</td><td>int</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Versi snapshot (monotonik naik).</td></tr>
+        <tr><td>2</td><td>publishedAt</td><td>timestamp</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>now()</td><td>Waktu publikasi snapshot.</td></tr>
+        <tr><td>3</td><td>configSnapshot</td><td>jsonb</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Salinan KonfigurasiAplikasi + skala CF saat publish.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: Konsultasi</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>id</td><td>varchar</td><td>60</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Identitas konsultasi (anonim).</td></tr>
+        <tr><td>2</td><td>kbVersion</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>KnowledgeBase.version</td><td>NOT NULL</td><td>&mdash;</td><td>Versi KB yang berlaku saat konsultasi.</td></tr>
+        <tr><td>3</td><td>waktu</td><td>timestamp</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>now()</td><td>Waktu submit konsultasi.</td></tr>
+        <tr><td>4</td><td>umur</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Umur pengguna (0..120).</td></tr>
+        <tr><td>5</td><td>jenisKelamin</td><td>char</td><td>1</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>'T'</td><td>L / P / T.</td></tr>
+        <tr><td>6</td><td>lamaKeluhanHari</td><td>int</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>NULL</td><td>Lama keluhan dalam hari.</td></tr>
+        <tr><td>7</td><td>cfMode</td><td>char</td><td>1</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>'B'</td><td>Mode CF saat konsultasi.</td></tr>
+        <tr><td>8</td><td>adaRedFlag</td><td>boolean</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>false</td><td>Flag ada tanda bahaya.</td></tr>
+        <tr><td>9</td><td>status</td><td>varchar</td><td>20</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>'ok'</td><td>ok / belum_cukup / tumpang_tindih.</td></tr>
+        <tr><td>10</td><td>diagnosisDokter</td><td>varchar</td><td>1000</td><td>&mdash;</td><td>&mdash;</td><td>NULL</td><td>NULL</td><td>Catatan diagnosis dokter.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: JawabanGejala</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>konsultasiId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Konsultasi.id</td><td>NOT NULL</td><td>&mdash;</td><td>Konsultasi pemilik jawaban.</td></tr>
+        <tr><td>2</td><td>gejalaId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Gejala.id</td><td>NOT NULL</td><td>&mdash;</td><td>Gejala yang dijawab.</td></tr>
+        <tr><td>3</td><td>cfUser</td><td>decimal</td><td>4,3</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Keyakinan pengguna 0..1.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: KonsultasiRedFlag</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>konsultasiId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Konsultasi.id</td><td>NOT NULL</td><td>&mdash;</td><td>Konsultasi terkait.</td></tr>
+        <tr><td>2</td><td>redFlagId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>RedFlag.id</td><td>NOT NULL</td><td>&mdash;</td><td>Tanda bahaya yang dijawab Ya.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Tabel: HasilDugaan</h3>
+    <table>
+      <thead><tr><th>No</th><th>Nama Field</th><th>Tipe Data</th><th>Ukuran / Presisi</th><th>PK</th><th>FK</th><th>Null</th><th>Default</th><th>Deskripsi</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>konsultasiId</td><td>varchar</td><td>60</td><td>&#10003;</td><td>Konsultasi.id</td><td>NOT NULL</td><td>&mdash;</td><td>Konsultasi pemilik hasil.</td></tr>
+        <tr><td>2</td><td>peringkat</td><td>int</td><td>&mdash;</td><td>&#10003;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Peringkat 1..3.</td></tr>
+        <tr><td>3</td><td>penyakitId</td><td>varchar</td><td>60</td><td>&mdash;</td><td>Penyakit.id</td><td>NOT NULL</td><td>&mdash;</td><td>Penyakit yang diduga.</td></tr>
+        <tr><td>4</td><td>penyakitNama</td><td>varchar</td><td>80</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>&mdash;</td><td>Snapshot nama penyakit saat konsultasi.</td></tr>
+        <tr><td>5</td><td>persen</td><td>decimal</td><td>5,2</td><td>&mdash;</td><td>&mdash;</td><td>NOT NULL</td><td>0</td><td>Keyakinan sistem (0..100).</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>

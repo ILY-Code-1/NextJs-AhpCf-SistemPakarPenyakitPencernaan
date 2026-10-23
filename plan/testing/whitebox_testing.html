@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pengujian Whitebox · Gut Analysis Lab</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #0f172a; }
+      h1 { color: #0f766e; }
+      h2 { color: #134e4a; margin-top: 32px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+      h3 { color: #0f766e; margin-top: 20px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 13px; }
+      th, td { border: 1px solid #e2e8f0; padding: 7px 10px; vertical-align: top; }
+      th { background: #f0fdfa; color: #134e4a; }
+      pre { background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+      .meta { color: #64748b; font-size: 13px; }
+      .code-ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #0f766e; }
+    </style>
+  </head>
+  <body>
+    <h1>Pengujian Whitebox · Gut Analysis Lab</h1>
+    <p class="meta">
+      Pengujian struktural pada fungsi inti algoritma AHP &amp; CF. Setiap fungsi disertai
+      flowchart, flowgraph (notasi node-edge), perhitungan cyclomatic complexity, dan basis
+      path/test case turunan.
+    </p>
+
+    <h2>Fungsi 1 — <code>combineCf(ks: number[]): number</code></h2>
+    <p class="code-ref">
+      File: <a href="../../src/core/cf/combine.ts">src/core/cf/combine.ts</a> · baris 1–9
+    </p>
+    <p>
+      Menggabungkan serangkaian nilai CF menggunakan rumus
+      <code>cf := cf + k * (1 - cf)</code> untuk tiap <code>k ≠ 0</code>.
+    </p>
+
+    <h3>Flowchart</h3>
+    <pre>@startuml FCCombineCf
+start
+:cf := 0;
+:i := 0;
+while (i &lt; ks.length ?) is ([ya])
+  :k := ks[i];
+  if (k == 0 ?) then ([ya])
+    :skip;
+  else ([tidak])
+    :cf := cf + k * (1 - cf);
+  endif
+  :i := i + 1;
+endwhile ([tidak])
+:return cf;
+stop
+@enduml</pre>
+
+    <h3>Flowgraph</h3>
+    <pre>@startuml FGCombineCf
+left to right direction
+circle "1" as N1
+circle "2" as N2
+circle "3" as N3
+circle "4" as N4
+circle "5" as N5
+circle "6" as N6
+N1 --&gt; N2 : "init"
+N2 --&gt; N3 : "while true"
+N2 --&gt; N6 : "while false"
+N3 --&gt; N4 : "k==0 true"
+N3 --&gt; N5 : "k==0 false"
+N4 --&gt; N2 : "next"
+N5 --&gt; N2 : "next"
+@enduml</pre>
+
+    <h3>Cyclomatic Complexity</h3>
+    <table>
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Perhitungan</th></tr></thead>
+      <tbody>
+        <tr><td>Edges (E)</td><td>7</td><td>N1→N2, N2→N3, N2→N6, N3→N4, N3→N5, N4→N2, N5→N2</td></tr>
+        <tr><td>Nodes (N)</td><td>6</td><td>N1..N6</td></tr>
+        <tr><td>Predicate (P)</td><td>2</td><td>while (N2), if (N3)</td></tr>
+        <tr><td>V(G) = E - N + 2</td><td>3</td><td>7 - 6 + 2</td></tr>
+        <tr><td>V(G) = P + 1</td><td>3</td><td>2 + 1</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Basis Path / Test Case</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Lintasan</th><th>Data Uji</th><th>Hasil Diharapkan</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>N1→N2→N6</td><td>ks = []</td><td>cf = 0</td></tr>
+        <tr><td>P2</td><td>N1→N2→N3→N4→N2→N6</td><td>ks = [0]</td><td>cf = 0 (nilai nol dilewati)</td></tr>
+        <tr><td>P3</td><td>N1→N2→N3→N5→N2→N6</td><td>ks = [0.5]</td><td>cf = 0.5</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Fungsi 2 — <code>evaluate(input)</code></h2>
+    <p class="code-ref">
+      File: <a href="../../src/core/cf/evaluate.ts">src/core/cf/evaluate.ts</a> · baris 28–62
+    </p>
+    <p>
+      Memberi peringkat Top-N penyakit berdasarkan CF kombinasi tiap penyakit terhadap
+      jawaban gejala pengguna, kemudian menentukan status
+      <code>ok | belum_cukup | tumpang_tindih</code> berdasarkan <em>ambangMinimum</em> dan
+      <em>ambangSelisih</em>.
+    </p>
+
+    <h3>Flowchart</h3>
+    <pre>@startuml FCEvaluate
+start
+:map setiap penyakit menjadi {cf, persen}
+dengan combineCf(cfp*cfu);
+:ranked := sort menurun persen;
+:topList := ranked.slice(0, topN);
+if (semua ranked.persen &lt; ambangMinimum ?) then ([ya])
+  :return status "belum_cukup", hasil=[];
+  stop
+else ([tidak])
+  :top1 := topList[0].persen;
+  :top2 := topList[1]?.persen;
+  if (top2 != undefined
+  dan top1 - top2 &lt;= ambangSelisih ?) then ([ya])
+    :status := "tumpang_tindih";
+  else ([tidak])
+    :status := "ok";
+  endif
+endif
+:return {status, hasil=topList, allRanked=ranked};
+stop
+@enduml</pre>
+
+    <h3>Flowgraph</h3>
+    <pre>@startuml FGEvaluate
+left to right direction
+circle "1" as E1
+circle "2" as E2
+circle "3" as E3
+circle "4" as E4
+circle "5" as E5
+circle "6" as E6
+circle "7" as E7
+E1 --&gt; E2 : "map &amp; sort"
+E2 --&gt; E3 : "if belum_cukup true"
+E2 --&gt; E4 : "if belum_cukup false"
+E3 --&gt; E7 : "return"
+E4 --&gt; E5 : "if tumpang_tindih true"
+E4 --&gt; E6 : "else"
+E5 --&gt; E7 : "status set"
+E6 --&gt; E7 : "status set"
+@enduml</pre>
+
+    <h3>Cyclomatic Complexity</h3>
+    <table>
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Perhitungan</th></tr></thead>
+      <tbody>
+        <tr><td>Edges</td><td>8</td><td>E1→E2, E2→E3, E2→E4, E3→E7, E4→E5, E4→E6, E5→E7, E6→E7</td></tr>
+        <tr><td>Nodes</td><td>7</td><td>E1..E7</td></tr>
+        <tr><td>Predicate</td><td>2</td><td>if-belum_cukup, if-tumpang_tindih</td></tr>
+        <tr><td>V(G) = E - N + 2</td><td>3</td><td>8 - 7 + 2</td></tr>
+        <tr><td>V(G) = P + 1</td><td>3</td><td>2 + 1</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Basis Path / Test Case</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Lintasan</th><th>Data Uji</th><th>Hasil Diharapkan</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>E1→E2→E3→E7</td><td>Semua persen &lt; ambangMinimum (40)</td><td>status = "belum_cukup", hasil = []</td></tr>
+        <tr><td>P2</td><td>E1→E2→E4→E5→E7</td><td>Top1=71, Top2=68, ambangSelisih=4</td><td>status = "tumpang_tindih"</td></tr>
+        <tr><td>P3</td><td>E1→E2→E4→E6→E7</td><td>Top1=80, Top2=50, ambangSelisih=4</td><td>status = "ok"</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Fungsi 3 — <code>buildMatrix({ gejalaIds, pairs })</code></h2>
+    <p class="code-ref">
+      File: <a href="../../src/core/ahp/matrix.ts">src/core/ahp/matrix.ts</a> · baris 17–54
+    </p>
+    <p>
+      Membangun matriks AHP persegi dari <code>gejalaIds</code> dan peta pasangan Saaty.
+      Validasi: jumlah gejala 2..10, jumlah pasangan = n(n-1)/2, nilai Saaty valid.
+    </p>
+
+    <h3>Flowchart</h3>
+    <pre>@startuml FCBuildMatrix
+start
+:n := gejalaIds.length;
+if (n &lt; MIN?) then ([ya])
+  :throw "butuh minimal";
+  stop
+endif
+if (n &gt; MAX?) then ([ya])
+  :throw "maksimal";
+  stop
+endif
+:expectedPairs := n*(n-1)/2;
+if (providedKeys.length != expectedPairs ?) then ([ya])
+  :throw "jumlah pasangan tidak sesuai";
+  stop
+endif
+:inisiasi matriks nxn (semua 1);
+:i := 0;
+while (i &lt; n ?) is ([ya])
+  :j := i + 1;
+  while (j &lt; n ?) is ([ya])
+    :v := pairs[pairKey(i,j)];
+    if (v == undefined ?) then ([ya])
+      :throw "pasangan tidak ditemukan";
+      stop
+    endif
+    if (!isValidSaatyValue(v) ?) then ([ya])
+      :throw "di luar skala Saaty";
+      stop
+    endif
+    :m[i][j] := v;
+    :m[j][i] := 1/v;
+    :j := j + 1;
+  endwhile ([tidak])
+  :i := i + 1;
+endwhile ([tidak])
+:return m;
+stop
+@enduml</pre>
+
+    <h3>Flowgraph</h3>
+    <pre>@startuml FGBuildMatrix
+left to right direction
+circle "1" as M1
+circle "2" as M2
+circle "3" as M3
+circle "4" as M4
+circle "5" as M5
+circle "6" as M6
+circle "7" as M7
+circle "8" as M8
+circle "9" as M9
+circle "10" as M10
+circle "11" as M11
+M1 --&gt; M2 : "setelah n"
+M2 --&gt; M3 : "n &lt; MIN"
+M2 --&gt; M4 : "else"
+M4 --&gt; M3 : "n &gt; MAX"
+M4 --&gt; M5 : "else"
+M5 --&gt; M3 : "pairs count salah"
+M5 --&gt; M6 : "else, init matrix"
+M6 --&gt; M7 : "outer while true"
+M6 --&gt; M11 : "outer while false (return)"
+M7 --&gt; M8 : "inner while true"
+M7 --&gt; M6 : "inner while false"
+M8 --&gt; M3 : "v undefined / tidak valid"
+M8 --&gt; M9 : "assign m[i][j], m[j][i]"
+M9 --&gt; M7 : "j++"
+M11 --&gt; M11 : "return"
+@enduml</pre>
+
+    <h3>Cyclomatic Complexity</h3>
+    <table>
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Perhitungan</th></tr></thead>
+      <tbody>
+        <tr><td>Predicate</td><td>7</td><td>if n&lt;MIN, if n&gt;MAX, if pairs mismatch, outer while, inner while, if v==undefined, if !isValidSaaty</td></tr>
+        <tr><td>V(G) = P + 1</td><td>8</td><td>7 + 1</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Basis Path / Test Case</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Skenario</th><th>Data Uji</th><th>Hasil Diharapkan</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>n &lt; MIN</td><td>gejalaIds=["G01"]</td><td>throw "butuh minimal 2 gejala"</td></tr>
+        <tr><td>P2</td><td>n &gt; MAX</td><td>gejalaIds length 11</td><td>throw "maksimal 10 gejala"</td></tr>
+        <tr><td>P3</td><td>Jumlah pasangan tidak cocok</td><td>n=3, pairs count=2</td><td>throw "jumlah pasangan tidak sesuai"</td></tr>
+        <tr><td>P4</td><td>Pasangan tidak ditemukan</td><td>Missing pair key</td><td>throw "pasangan G01_G02 tidak ditemukan"</td></tr>
+        <tr><td>P5</td><td>Nilai Saaty invalid</td><td>v=12</td><td>throw "di luar skala Saaty"</td></tr>
+        <tr><td>P6</td><td>Jalur normal n=2</td><td>n=2, pairs={G01_G02: 3}</td><td>Return matriks [[1,3],[1/3,1]]</td></tr>
+        <tr><td>P7</td><td>Jalur normal n=3</td><td>n=3, pairs valid</td><td>Return matriks 3x3 timbal balik</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Fungsi 4 — <code>deriveCfPakar(bobotAhp, mode)</code></h2>
+    <p class="code-ref">
+      File: <a href="../../src/core/cf/derive-cf-pakar.ts">src/core/cf/derive-cf-pakar.ts</a> · baris 3–24
+    </p>
+    <p>Mode A: pakai bobot apa adanya. Mode B: normalisasi dengan membagi max supaya puncak = 1.</p>
+
+    <h3>Flowchart</h3>
+    <pre>@startuml FCDeriveCfPakar
+start
+:entries := Object.entries(bobotAhp);
+if (entries.length == 0 ?) then ([ya])
+  :return {};
+  stop
+endif
+if (mode == "A" ?) then ([ya])
+  :salin pasangan k:v ke out;
+  :return out;
+  stop
+endif
+:max := -Infinity;
+:iterate entries untuk cari max;
+if (!(max &gt; 0) ?) then ([ya])
+  :throw "max harus &gt; 0";
+  stop
+endif
+:bagi tiap v dengan max;
+:return out;
+stop
+@enduml</pre>
+
+    <h3>Flowgraph</h3>
+    <pre>@startuml FGDeriveCfPakar
+left to right direction
+circle "1" as D1
+circle "2" as D2
+circle "3" as D3
+circle "4" as D4
+circle "5" as D5
+circle "6" as D6
+D1 --&gt; D2 : "entries ok"
+D2 --&gt; D3 : "empty"
+D2 --&gt; D4 : "not empty"
+D4 --&gt; D3 : "mode A: return"
+D4 --&gt; D5 : "mode B"
+D5 --&gt; D3 : "max &lt;= 0 throw"
+D5 --&gt; D6 : "normalize"
+D6 --&gt; D3 : "return"
+@enduml</pre>
+
+    <h3>Cyclomatic Complexity</h3>
+    <table>
+      <thead><tr><th>Metrik</th><th>Nilai</th></tr></thead>
+      <tbody>
+        <tr><td>Predicate</td><td>3</td></tr>
+        <tr><td>V(G) = P + 1</td><td>4</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Basis Path / Test Case</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Skenario</th><th>Data Uji</th><th>Hasil Diharapkan</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>bobot kosong</td><td>bobot = {}</td><td>return {}</td></tr>
+        <tr><td>P2</td><td>Mode A</td><td>{G01:0.6, G02:0.4}, mode="A"</td><td>{G01:0.6, G02:0.4}</td></tr>
+        <tr><td>P3</td><td>Mode B, max &gt; 0</td><td>{G01:0.6, G02:0.3}, mode="B"</td><td>{G01:1, G02:0.5}</td></tr>
+        <tr><td>P4</td><td>Mode B, max &lt;= 0</td><td>{G01:0, G02:0}, mode="B"</td><td>throw "max harus &gt; 0"</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Fungsi 5 — <code>buildSnapshot(input)</code></h2>
+    <p class="code-ref">
+      File: <a href="../../src/core/snapshot/build-snapshot.ts">src/core/snapshot/build-snapshot.ts</a> · baris 135–199
+    </p>
+    <p>
+      Membentuk snapshot KB terbit dari daftar penyakit/gejala/red flag + config. Penyakit
+      di-skip bila tidak aktif atau <code>ahpStatus</code> ≠ konsisten; gejala yang masuk
+      hanya yang aktif dan dipakai oleh penyakit terbit.
+    </p>
+
+    <h3>Flowchart</h3>
+    <pre>@startuml FCBuildSnapshot
+start
+:published := [];
+:skipped := [];
+:usedGejalaIds := Set;
+:for each p in penyakit;
+if (reason := skipReason(p) != null ?) then ([ya])
+  :skipped.push({p, reason});
+else ([tidak])
+  :published.push(copy p);
+  :tambah gejalaId yg dipakai p ke usedGejalaIds;
+endif
+:next p;
+:aktifGejalaById := Map(gejala.filter(aktif));
+:for each id in usedGejalaIds;
+if (aktifGejalaById.has(id) ?) then ([ya])
+  :publishedGejala.push(copy g);
+else ([tidak])
+  :skip;
+endif
+:sort publishedGejala by urutan;
+:publishedRedFlag := redFlag.filter(aktif).sort(urutan);
+:sort published by urutan;
+:return snapshot;
+stop
+@enduml</pre>
+
+    <h3>Flowgraph</h3>
+    <pre>@startuml FGBuildSnapshot
+left to right direction
+circle "1" as S1
+circle "2" as S2
+circle "3" as S3
+circle "4" as S4
+circle "5" as S5
+circle "6" as S6
+circle "7" as S7
+circle "8" as S8
+S1 --&gt; S2 : "init"
+S2 --&gt; S3 : "loop penyakit true"
+S2 --&gt; S6 : "loop penyakit false"
+S3 --&gt; S4 : "skipReason != null"
+S3 --&gt; S5 : "else, publish"
+S4 --&gt; S2 : "next"
+S5 --&gt; S2 : "next"
+S6 --&gt; S7 : "loop gejala true"
+S6 --&gt; S8 : "loop gejala false"
+S7 --&gt; S6 : "next"
+S8 --&gt; S8 : "return snapshot"
+@enduml</pre>
+
+    <h3>Cyclomatic Complexity</h3>
+    <table>
+      <thead><tr><th>Metrik</th><th>Nilai</th></tr></thead>
+      <tbody>
+        <tr><td>Predicate</td><td>4</td></tr>
+        <tr><td>V(G) = P + 1</td><td>5</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Basis Path / Test Case</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Skenario</th><th>Data Uji</th><th>Hasil Diharapkan</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Semua penyakit konsisten &amp; aktif</td><td>penyakit[*].ahpStatus="konsisten", aktif=true</td><td>Snapshot berisi semua penyakit; skipped=[]</td></tr>
+        <tr><td>P2</td><td>Penyakit tidak aktif</td><td>aktif=false</td><td>Skipped reason="tidak_aktif"</td></tr>
+        <tr><td>P3</td><td>Penyakit belum_diisi</td><td>ahpStatus="belum_diisi"</td><td>Skipped reason="ahp_belum_diisi"</td></tr>
+        <tr><td>P4</td><td>Penyakit kedaluwarsa</td><td>ahpStatus="kedaluwarsa"</td><td>Skipped reason="ahp_kedaluwarsa"</td></tr>
+        <tr><td>P5</td><td>Gejala tidak aktif tapi dipakai</td><td>gejala.aktif=false, dipakai p</td><td>Gejala tidak masuk publishedGejala</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Fungsi 6 — <code>computeCR(ci, n)</code> &amp; <code>isConsistent(cr)</code></h2>
+    <p class="code-ref">
+      File: <a href="../../src/core/ahp/consistency.ts">src/core/ahp/consistency.ts</a> · baris 30–42
+    </p>
+    <p>Menghitung Consistency Ratio berdasar RI_TABLE dan menentukan status konsisten (CR &le; 0,1).</p>
+
+    <h3>Flowchart</h3>
+    <pre>@startuml FCComputeCR
+start
+if (n &lt;= 2 ?) then ([ya])
+  :return 0;
+  stop
+endif
+:ri := RI_TABLE[n];
+if (ri == undefined ?) then ([ya])
+  :throw "RI tidak tersedia";
+  stop
+endif
+if (ri == 0 ?) then ([ya])
+  :return 0;
+  stop
+endif
+:return ci / ri;
+stop
+@enduml</pre>
+
+    <h3>Flowgraph</h3>
+    <pre>@startuml FGComputeCR
+left to right direction
+circle "1" as C1
+circle "2" as C2
+circle "3" as C3
+circle "4" as C4
+circle "5" as C5
+circle "6" as C6
+C1 --&gt; C2 : "entry"
+C2 --&gt; C3 : "n &lt;= 2 return 0"
+C2 --&gt; C4 : "else"
+C4 --&gt; C3 : "ri undefined throw"
+C4 --&gt; C5 : "ri found"
+C5 --&gt; C3 : "ri == 0 return 0"
+C5 --&gt; C6 : "return ci/ri"
+@enduml</pre>
+
+    <h3>Cyclomatic Complexity</h3>
+    <table>
+      <thead><tr><th>Metrik</th><th>Nilai</th></tr></thead>
+      <tbody>
+        <tr><td>Predicate</td><td>3</td></tr>
+        <tr><td>V(G) = P + 1</td><td>4</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Basis Path / Test Case</h3>
+    <table>
+      <thead><tr><th>Path</th><th>Skenario</th><th>Data Uji</th><th>Hasil Diharapkan</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>n ≤ 2</td><td>n=2, ci=0.05</td><td>CR = 0</td></tr>
+        <tr><td>P2</td><td>n &gt; 10 (ri undefined)</td><td>n=11, ci=0.1</td><td>throw "RI tidak tersedia"</td></tr>
+        <tr><td>P3</td><td>ri = 0 pada n=1</td><td>n=1 (tidak dipakai, teoretis)</td><td>CR = 0</td></tr>
+        <tr><td>P4</td><td>Normal</td><td>n=3, ci=0.03</td><td>CR = 0.03/0.58 ≈ 0.0517, isConsistent=true</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Fungsi 7 — <code>evaluate()</code> status "tumpang tindih" integrasi</h2>
+    <p class="code-ref">Tes integrasi di <a href="../../src/core/cf/evaluate.test.ts">src/core/cf/evaluate.test.ts</a> (vitest).</p>
+    <p>
+      Pengujian integrasi memastikan path "tumpang tindih" dari <code>evaluate()</code> konsisten
+      saat dipanggil melalui wizard konsultasi (<a href="../../src/features/konsultasi/hooks/useKonsultasiResult.ts">useKonsultasiResult</a>, baris 46–61).
+    </p>
+    <h3>Basis Path / Test Case</h3>
+    <table>
+      <thead><tr><th>No</th><th>Skenario</th><th>Data Uji</th><th>Hasil Diharapkan</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Beda &lt; ambangSelisih</td><td>Top1=71, Top2=68, ambangSelisih=4</td><td>status "tumpang_tindih"; UI tampilkan TumpangTindihContent</td></tr>
+        <tr><td>2</td><td>Beda &gt; ambangSelisih</td><td>Top1=80, Top2=50, ambangSelisih=4</td><td>status "ok"; UI tampilkan NormalContent</td></tr>
+      </tbody>
+    </table>
+  </body>
+</html>

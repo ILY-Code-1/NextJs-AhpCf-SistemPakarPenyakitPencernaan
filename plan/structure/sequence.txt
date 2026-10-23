@@ -1,0 +1,264 @@
+' == Sequence: UC-01 Melakukan Skrining Konsultasi ==
+@startuml SeqUC01_MelakukanSkriningKonsultasi
+actor Pengguna
+boundary KonsultasiWizardPage
+control CfEvaluator
+entity FirestoreKonsultasi
+
+Pengguna -> KonsultasiWizardPage : isi umur, jenis kelamin, jawaban gejala
+activate KonsultasiWizardPage
+KonsultasiWizardPage -> CfEvaluator : evaluate(jawabanGejala, kb, config)
+activate CfEvaluator
+CfEvaluator --> KonsultasiWizardPage : hasil Top-N & status (ok/belum_cukup/tumpang_tindih)
+deactivate CfEvaluator
+KonsultasiWizardPage -> FirestoreKonsultasi : createKonsultasi(payload anonim)
+activate FirestoreKonsultasi
+FirestoreKonsultasi --> KonsultasiWizardPage : id konsultasi
+deactivate FirestoreKonsultasi
+KonsultasiWizardPage --> Pengguna : tampilkan halaman hasil
+deactivate KonsultasiWizardPage
+@enduml
+
+' == Sequence: UC-02 Mengunduh Laporan PDF Hasil ==
+@startuml SeqUC02_MengunduhLaporanPDF
+actor Pengguna
+boundary HasilPage
+control ReportBuilder
+entity BerkasPdfLokal
+
+Pengguna -> HasilPage : klik "Unduh PDF"
+activate HasilPage
+HasilPage -> ReportBuilder : buildReportModel(state, hasil, kb)
+activate ReportBuilder
+ReportBuilder --> HasilPage : model laporan
+deactivate ReportBuilder
+HasilPage -> ReportBuilder : downloadReport(model)
+activate ReportBuilder
+ReportBuilder -> BerkasPdfLokal : tulis file PDF
+activate BerkasPdfLokal
+BerkasPdfLokal --> ReportBuilder : ok
+deactivate BerkasPdfLokal
+ReportBuilder --> HasilPage : berkas siap diunduh
+deactivate ReportBuilder
+HasilPage --> Pengguna : prompt simpan PDF
+deactivate HasilPage
+@enduml
+
+' == Sequence: UC-03 Masuk Panel Admin ==
+@startuml SeqUC03_MasukPanelAdmin
+actor Admin
+boundary AdminLoginPage
+control AdminAuthProvider
+entity FirebaseAuthAndAdmins
+
+Admin -> AdminLoginPage : submit email & kata sandi
+activate AdminLoginPage
+AdminLoginPage -> AdminAuthProvider : signIn(email, password)
+activate AdminAuthProvider
+AdminAuthProvider -> FirebaseAuthAndAdmins : signInWithEmailAndPassword
+activate FirebaseAuthAndAdmins
+FirebaseAuthAndAdmins --> AdminAuthProvider : user credential / error
+AdminAuthProvider -> FirebaseAuthAndAdmins : getAdmin(uid)
+FirebaseAuthAndAdmins --> AdminAuthProvider : dokumen admins{email,nama,aktif}
+deactivate FirebaseAuthAndAdmins
+AdminAuthProvider --> AdminLoginPage : status (ready / notAdmin / inactive)
+deactivate AdminAuthProvider
+AdminLoginPage --> Admin : redirect dashboard atau pesan error
+deactivate AdminLoginPage
+@enduml
+
+' == Sequence: UC-04 Kelola Data Gejala ==
+@startuml SeqUC04_KelolaDataGejala
+actor Admin
+boundary AdminGejalaPage
+control GejalaValidator
+entity FirestoreGejala
+
+Admin -> AdminGejalaPage : isi form gejala (kode, nama, pertanyaan)
+activate AdminGejalaPage
+AdminGejalaPage -> GejalaValidator : parse(gejalaSchema)
+activate GejalaValidator
+GejalaValidator --> AdminGejalaPage : hasil validasi
+deactivate GejalaValidator
+AdminGejalaPage -> FirestoreGejala : upsert dokumen gejala
+activate FirestoreGejala
+FirestoreGejala --> AdminGejalaPage : status tersimpan
+deactivate FirestoreGejala
+AdminGejalaPage --> Admin : tabel gejala diperbarui
+deactivate AdminGejalaPage
+@enduml
+
+' == Sequence: UC-05 Kelola Data Penyakit ==
+@startuml SeqUC05_KelolaDataPenyakit
+actor Admin
+boundary AdminPenyakitPage
+control PenyakitValidator
+entity FirestorePenyakit
+
+Admin -> AdminPenyakitPage : isi form penyakit
+activate AdminPenyakitPage
+AdminPenyakitPage -> PenyakitValidator : parse(penyakitSchema)
+activate PenyakitValidator
+PenyakitValidator --> AdminPenyakitPage : hasil validasi
+deactivate PenyakitValidator
+AdminPenyakitPage -> FirestorePenyakit : upsert dokumen penyakit (ahpStatus)
+activate FirestorePenyakit
+FirestorePenyakit --> AdminPenyakitPage : status tersimpan
+deactivate FirestorePenyakit
+AdminPenyakitPage --> Admin : daftar penyakit diperbarui
+deactivate AdminPenyakitPage
+@enduml
+
+' == Sequence: UC-06 Kelola Tanda Bahaya ==
+@startuml SeqUC06_KelolaTandaBahaya
+actor Admin
+boundary AdminTandaBahayaPage
+control RedFlagValidator
+entity FirestoreRedFlag
+
+Admin -> AdminTandaBahayaPage : isi/edit tanda bahaya
+activate AdminTandaBahayaPage
+AdminTandaBahayaPage -> RedFlagValidator : parse(redFlagSchema)
+activate RedFlagValidator
+RedFlagValidator --> AdminTandaBahayaPage : hasil validasi
+deactivate RedFlagValidator
+AdminTandaBahayaPage -> FirestoreRedFlag : upsert dokumen red_flag
+activate FirestoreRedFlag
+FirestoreRedFlag --> AdminTandaBahayaPage : status tersimpan
+deactivate FirestoreRedFlag
+AdminTandaBahayaPage --> Admin : daftar tanda bahaya diperbarui
+deactivate AdminTandaBahayaPage
+@enduml
+
+' == Sequence: UC-07 Kelola Relasi Penyakit-Gejala ==
+@startuml SeqUC07_KelolaRelasiPenyakitGejala
+actor Admin
+boundary AdminRelasiPage
+control RelasiService
+entity FirestorePenyakitDanAhp
+
+Admin -> AdminRelasiPage : pilih penyakit & centang gejala
+activate AdminRelasiPage
+AdminRelasiPage -> RelasiService : savePenyakitRelasi(penyakitId, gejalaIds)
+activate RelasiService
+RelasiService -> FirestorePenyakitDanAhp : update penyakit.gejala[]
+activate FirestorePenyakitDanAhp
+FirestorePenyakitDanAhp --> RelasiService : ok
+RelasiService -> FirestorePenyakitDanAhp : set ahpStatus = kedaluwarsa
+FirestorePenyakitDanAhp --> RelasiService : ok
+deactivate FirestorePenyakitDanAhp
+RelasiService --> AdminRelasiPage : notifikasi (ubah/tidak)
+deactivate RelasiService
+AdminRelasiPage --> Admin : pesan "isi ulang Matriks AHP"
+deactivate AdminRelasiPage
+@enduml
+
+' == Sequence: UC-08 Menghitung Matriks AHP ==
+@startuml SeqUC08_MenghitungMatriksAHP
+actor Admin
+boundary AdminAhpPage
+control AhpCalculator
+entity FirestoreAhpDanPenyakit
+
+Admin -> AdminAhpPage : isi nilai Saaty tiap pasangan
+activate AdminAhpPage
+AdminAhpPage -> AhpCalculator : buildMatrix + computeWeights + computeCR
+activate AhpCalculator
+AhpCalculator --> AdminAhpPage : bobot, CR, konsisten?
+deactivate AhpCalculator
+alt CR <= 0,1
+  AdminAhpPage -> FirestoreAhpDanPenyakit : setAhpDoc(bobot) + ahpStatus=konsisten
+  activate FirestoreAhpDanPenyakit
+  FirestoreAhpDanPenyakit --> AdminAhpPage : ok
+  deactivate FirestoreAhpDanPenyakit
+else CR > 0,1
+  AdminAhpPage --> Admin : tampilkan pasangan terburuk
+end
+deactivate AdminAhpPage
+@enduml
+
+' == Sequence: UC-09 Mengatur Konfigurasi Sistem ==
+@startuml SeqUC09_MengaturKonfigurasiSistem
+actor Admin
+boundary AdminKonfigurasiPage
+control ConfigValidator
+entity FirestoreConfigApp
+
+Admin -> AdminKonfigurasiPage : ubah ambang, skala CF, teks sistem
+activate AdminKonfigurasiPage
+AdminKonfigurasiPage -> ConfigValidator : parse(configAppSchema)
+activate ConfigValidator
+ConfigValidator --> AdminKonfigurasiPage : hasil validasi
+deactivate ConfigValidator
+AdminKonfigurasiPage -> FirestoreConfigApp : setAppConfig(form)
+activate FirestoreConfigApp
+FirestoreConfigApp --> AdminKonfigurasiPage : ok
+deactivate FirestoreConfigApp
+AdminKonfigurasiPage --> Admin : "Konfigurasi tersimpan"
+deactivate AdminKonfigurasiPage
+@enduml
+
+' == Sequence: UC-10 Memublikasikan Basis Pengetahuan ==
+@startuml SeqUC10_MemublikasikanBasisPengetahuan
+actor Admin
+boundary AdminKonfigurasiPage
+control SnapshotBuilder
+entity FirestoreKbDanConfig
+
+Admin -> AdminKonfigurasiPage : klik "Publikasikan KB"
+activate AdminKonfigurasiPage
+AdminKonfigurasiPage -> SnapshotBuilder : buildSnapshot(penyakit,gejala,redFlag,config)
+activate SnapshotBuilder
+SnapshotBuilder --> AdminKonfigurasiPage : snapshot(version+1, skipped[])
+deactivate SnapshotBuilder
+AdminKonfigurasiPage -> FirestoreKbDanConfig : setCurrentKb(snapshot)
+activate FirestoreKbDanConfig
+FirestoreKbDanConfig --> AdminKonfigurasiPage : ok
+AdminKonfigurasiPage -> FirestoreKbDanConfig : patchAppConfig(kbVersion)
+FirestoreKbDanConfig --> AdminKonfigurasiPage : ok
+deactivate FirestoreKbDanConfig
+AdminKonfigurasiPage --> Admin : "Terbit v{version}"
+deactivate AdminKonfigurasiPage
+@enduml
+
+' == Sequence: UC-11 Mencatat Diagnosis Dokter pada Riwayat ==
+@startuml SeqUC11_MencatatDiagnosisDokter
+actor Admin
+boundary RiwayatDetailDrawer
+control RiwayatService
+entity FirestoreKonsultasi
+
+Admin -> RiwayatDetailDrawer : isi diagnosisDokter untuk konsultasi
+activate RiwayatDetailDrawer
+RiwayatDetailDrawer -> RiwayatService : updateDiagnosisDokter(id, teks)
+activate RiwayatService
+RiwayatService -> FirestoreKonsultasi : updateDoc(konsultasi/{id}, {diagnosisDokter})
+activate FirestoreKonsultasi
+FirestoreKonsultasi --> RiwayatService : ok
+deactivate FirestoreKonsultasi
+RiwayatService --> RiwayatDetailDrawer : berhasil
+deactivate RiwayatService
+RiwayatDetailDrawer --> Admin : badge diagnosis tersimpan
+deactivate RiwayatDetailDrawer
+@enduml
+
+' == Sequence: UC-12 Melihat Laporan Insight Konsultasi ==
+@startuml SeqUC12_MelihatLaporanInsight
+actor Admin
+boundary AdminLaporanPage
+control LaporanAggregator
+entity FirestoreKonsultasi
+
+Admin -> AdminLaporanPage : buka halaman Laporan
+activate AdminLaporanPage
+AdminLaporanPage -> FirestoreKonsultasi : listKonsultasi()
+activate FirestoreKonsultasi
+FirestoreKonsultasi --> AdminLaporanPage : daftar konsultasi
+deactivate FirestoreKonsultasi
+AdminLaporanPage -> LaporanAggregator : aggregate(konsultasi[])
+activate LaporanAggregator
+LaporanAggregator --> AdminLaporanPage : KPI, chart, tren mingguan
+deactivate LaporanAggregator
+AdminLaporanPage --> Admin : tampilkan dashboard laporan
+deactivate AdminLaporanPage
+@enduml

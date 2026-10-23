@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>User Acceptance Testing · Gut Analysis Lab</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #0f172a; }
+      h1 { color: #0f766e; }
+      p.meta { color: #64748b; font-size: 13px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 13px; }
+      th, td { border: 1px solid #e2e8f0; padding: 8px 10px; vertical-align: top; }
+      th { background: #f0fdfa; color: #134e4a; }
+      td.center { text-align: center; }
+      td.pass { color: #047857; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>User Acceptance Testing (UAT) · Gut Analysis Lab</h1>
+    <p class="meta">
+      Skenario UAT ditulis dari sudut pandang pengguna akhir (bukan developer). Setiap fitur
+      utama diwakili minimal satu skenario. Role penguji selaras dengan aktor pada use case
+      diagram: <strong>Pengguna (Umum)</strong> dan <strong>Admin (Dokter / Peneliti)</strong>.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Skenario Pengujian</th>
+          <th>Role yang Menguji</th>
+          <th>Fitur yang Diuji</th>
+          <th>Langkah Pengujian</th>
+          <th>Ekspektasi Hasil</th>
+          <th>Status (Pass/Fail)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Pengguna awam dewasa menyelesaikan skrining dari beranda sampai halaman hasil tanpa membuat akun.</td>
+          <td>Pengguna (Umum)</td>
+          <td>UC-01 Melakukan Skrining Konsultasi</td>
+          <td>Buka beranda &rarr; "Mulai Konsultasi" &rarr; isi umur 32 &amp; JK Perempuan &rarr; jawab tanda bahaya &rarr; jawab semua gejala sesuai kondisi &rarr; klik "Lihat Hasil".</td>
+          <td>Halaman hasil menampilkan 1–3 dugaan penyakit lengkap dengan tingkat keyakinan dan saran, serta disclaimer "bukan diagnosis dokter".</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Pengguna mengunduh laporan PDF hasil skrining untuk dibawa ke dokter.</td>
+          <td>Pengguna (Umum)</td>
+          <td>UC-02 Mengunduh Laporan PDF</td>
+          <td>Dari halaman hasil klik tombol "Unduh PDF".</td>
+          <td>Berkas PDF berisi identitas anonim, jawaban gejala, dugaan Top-N, dan disclaimer tersimpan di perangkat.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Pengguna berusia di bawah batas melihat pesan larangan tanpa dapat lanjut konsultasi.</td>
+          <td>Pengguna (Umum)</td>
+          <td>UC-01 (alternatif)</td>
+          <td>Isi umur 15 lalu klik "Lanjut".</td>
+          <td>Muncul kartu "khusus pengguna dewasa, silakan konsultasi ke dokter/puskesmas" dan tombol "Ubah umur" aktif.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Admin (dokter) berhasil masuk panel admin.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-03 Masuk Panel Admin</td>
+          <td>Buka /admin/login &rarr; masukkan email dan sandi admin terdaftar &rarr; klik "Masuk".</td>
+          <td>Diarahkan ke dashboard dan menu panel admin tampil.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Admin menambahkan gejala baru yang kemudian terpakai di wizard pengguna.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-04 Kelola Data Gejala</td>
+          <td>Buka /admin/gejala &rarr; "Tambah gejala" &rarr; isi kode, nama, pertanyaan awam &rarr; aktifkan &rarr; simpan.</td>
+          <td>Gejala muncul di tabel admin dan setelah publikasi KB terlihat pada wizard konsultasi publik.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Admin menambah &amp; mengaktifkan sebuah penyakit baru.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-05 Kelola Data Penyakit</td>
+          <td>Buka /admin/penyakit &rarr; "Tambah penyakit" &rarr; isi nama, deskripsi, saran &rarr; simpan.</td>
+          <td>Penyakit tersimpan dengan status "AHP belum diisi"; admin diminta mengisi Relasi dan Matriks AHP.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Admin menambah tanda bahaya baru dan memastikan muncul di wizard pengguna.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-06 Kelola Tanda Bahaya</td>
+          <td>Buka /admin/tanda-bahaya &rarr; "Tambah tanda bahaya" &rarr; isi nama &amp; pertanyaan &rarr; simpan &rarr; publikasikan KB.</td>
+          <td>Tanda bahaya baru tampil pada halaman tanda bahaya konsultasi publik.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Admin mengaitkan 4 gejala pada penyakit "Gastritis" lalu melihat statusnya menjadi "kedaluwarsa".</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-07 Kelola Relasi Penyakit-Gejala</td>
+          <td>Buka /admin/relasi &rarr; pilih "Gastritis" &rarr; centang 4 gejala &rarr; klik "Simpan".</td>
+          <td>Notice "Matriks AHP ditandai kedaluwarsa" muncul; penyakit berpindah status.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td>Admin mengisi matriks AHP sampai konsisten dan mempublikasikan bobot.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-08 Menghitung Matriks AHP</td>
+          <td>Buka /admin/ahp &rarr; pilih penyakit &rarr; isi semua nilai Saaty &rarr; klik hitung &rarr; CR &le; 0,1 &rarr; publikasikan bobot.</td>
+          <td>Bobot muncul di tabel hasil; status penyakit berubah menjadi "konsisten".</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td>Admin menyesuaikan ambang keyakinan dan menyimpan konfigurasi.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-09 Mengatur Konfigurasi Sistem</td>
+          <td>Buka /admin/konfigurasi &rarr; ubah ambangMinimum &amp; ambangSelisih &rarr; klik "Simpan".</td>
+          <td>Toast "Konfigurasi tersimpan" muncul; perubahan terpakai setelah publikasi KB.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td>Admin mempublikasikan basis pengetahuan baru dan versi dinaikkan.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-10 Memublikasikan Basis Pengetahuan</td>
+          <td>Buka /admin/konfigurasi &rarr; klik "Publikasikan basis pengetahuan".</td>
+          <td>Pesan "Berhasil memublikasikan v{N}" muncul; wizard pengguna memakai KB versi baru.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td>Admin mencatat diagnosis dokter pada baris riwayat konsultasi.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-11 Mencatat Diagnosis Dokter</td>
+          <td>Buka /admin/riwayat &rarr; pilih baris &rarr; isi "diagnosisDokter" &rarr; simpan.</td>
+          <td>Field diagnosisDokter tersimpan dan muncul di drawer detail serta kolom CSV.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td>Admin melihat laporan insight dan mengekspor CSV.</td>
+          <td>Admin (Dokter / Peneliti)</td>
+          <td>UC-12 Melihat Laporan Insight</td>
+          <td>Buka /admin/laporan &rarr; tinjau KPI &amp; chart &rarr; klik "Unduh CSV".</td>
+          <td>Chart terisi dan berkas <code>laporan-insight-YYYY-MM-DD.csv</code> ter-unduh.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td>Pengguna dengan jawaban kurang meyakinkan mendapat status "belum cukup" di halaman hasil.</td>
+          <td>Pengguna (Umum)</td>
+          <td>UC-01 (jalur belum_cukup)</td>
+          <td>Jawab sebagian besar gejala "Tidak pernah" / "Jarang".</td>
+          <td>Halaman hasil menampilkan kartu "Belum cukup" dan saran untuk mengulangi atau menemui dokter.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+        <tr>
+          <td>15</td>
+          <td>Pengguna dengan selisih keyakinan dua teratas kecil mendapat status "tumpang tindih".</td>
+          <td>Pengguna (Umum)</td>
+          <td>UC-01 (jalur tumpang_tindih)</td>
+          <td>Jawab gejala sedemikian rupa sehingga Top-1 dan Top-2 beda &le; ambangSelisih.</td>
+          <td>Halaman hasil menampilkan konten "Tumpang tindih" + daftar kandidat setara.</td>
+          <td class="center pass">Pass</td>
+        </tr>
+      </tbody>
+    </table>
+  </body>
+</html>
