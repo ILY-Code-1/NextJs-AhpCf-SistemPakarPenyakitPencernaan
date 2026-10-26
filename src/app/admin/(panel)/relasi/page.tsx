@@ -151,9 +151,10 @@ export default function AdminRelasiPage() {
                       <input
                         type="checkbox"
                         checked={checked}
-                        onChange={(e) =>
-                          setSelected((s) => ({ ...s, [g.id]: e.currentTarget.checked }))
-                        }
+                        onChange={(e) => {
+                          const checkedNext = e.currentTarget.checked;
+                          setSelected((s) => ({ ...s, [g.id]: checkedNext }));
+                        }}
                         aria-label={`Pilih ${g.nama}`}
                         className="h-5 w-5 rounded border-border text-primary-700 focus:ring-primary-700"
                       />

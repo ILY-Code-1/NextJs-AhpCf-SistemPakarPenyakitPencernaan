@@ -78,12 +78,13 @@ export default function AdminRiwayatPage() {
           <select
             id="jk"
             value={draft.jenisKelamin ?? ''}
-            onChange={(e) =>
+            onChange={(e) => {
+              const raw = e.currentTarget.value;
               setDraft((d) => ({
                 ...d,
-                jenisKelamin: (e.currentTarget.value || null) as JenisKelamin | null,
-              }))
-            }
+                jenisKelamin: (raw || null) as JenisKelamin | null,
+              }));
+            }}
             className="h-11 rounded-control border border-border bg-surface px-3 text-base text-primary-900 outline-none focus:border-primary-700"
           >
             <option value="">Semua</option>
@@ -98,12 +99,13 @@ export default function AdminRiwayatPage() {
           <select
             id="flag"
             value={draft.adaRedFlag === null ? '' : String(draft.adaRedFlag)}
-            onChange={(e) =>
+            onChange={(e) => {
+              const raw = e.currentTarget.value;
               setDraft((d) => ({
                 ...d,
-                adaRedFlag: e.currentTarget.value === '' ? null : e.currentTarget.value === 'true',
-              }))
-            }
+                adaRedFlag: raw === '' ? null : raw === 'true',
+              }));
+            }}
             className="h-11 rounded-control border border-border bg-surface px-3 text-base text-primary-900 outline-none focus:border-primary-700"
           >
             <option value="">Semua</option>
