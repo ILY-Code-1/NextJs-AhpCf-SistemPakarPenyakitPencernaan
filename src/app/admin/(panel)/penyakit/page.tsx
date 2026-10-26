@@ -2,6 +2,7 @@
 
 import { Pencil, Plus, PowerOff, Power } from 'lucide-react';
 import { useState } from 'react';
+import Swal from 'sweetalert2';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
@@ -34,9 +35,41 @@ export default function AdminPenyakitPage() {
 
   async function toggleAktif(item: PenyakitWithId) {
     const next = !item.aktif;
-    const action = next ? 'mengaktifkan' : 'menonaktifkan';
-    if (!window.confirm(`Yakin ${action} ${item.nama}?`)) return;
-    await admin.setAktif(item.id, next);
+    const action = next ? 'Aktifkan' : 'Nonaktifkan';
+    const result = await Swal.fire({
+      title: `${action} ${item.nama}?`,
+      text: next
+        ? 'Penyakit akan kembali muncul di hasil konsultasi pengguna.'
+        : 'Penyakit tidak akan muncul di hasil konsultasi pengguna sampai diaktifkan kembali.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: action,
+      cancelButtonText: 'Batal',
+      confirmButtonColor: next ? '#15803D' : '#B91C1C',
+      cancelButtonColor: '#475569',
+      reverseButtons: true,
+      focusCancel: true,
+    });
+    if (!result.isConfirmed) return;
+    try {
+      await admin.setAktif(item.id, next);
+      await Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: next ? 'Penyakit diaktifkan.' : 'Penyakit dinonaktifkan.',
+        showConfirmButton: false,
+        timer: 1500,
+        timerProgressBar: true,
+      });
+    } catch (err) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Gagal menyimpan perubahan',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
+    }
   }
 
   return (
