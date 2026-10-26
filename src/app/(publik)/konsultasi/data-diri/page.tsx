@@ -43,10 +43,10 @@ export default function DataDiriPage() {
     jenisKelamin?: string;
     lamaKeluhan?: string;
   }>({});
+  const [showBelowBatas, setShowBelowBatas] = useState(false);
 
   const parsedUmur = Number.parseInt(umurInput, 10);
   const umurAngka = Number.isFinite(parsedUmur) ? parsedUmur : null;
-  const belowBatas = umurAngka !== null && umurAngka > 0 && umurAngka < batasUmur;
 
   const parsedLama = Number.parseInt(lamaInput, 10);
   const lamaAngka =
@@ -77,12 +77,16 @@ export default function DataDiriPage() {
 
   function onNext() {
     if (!validate()) return;
+    if (umurAngka !== null && umurAngka < batasUmur) {
+      setShowBelowBatas(true);
+      return;
+    }
     setUmur(umurAngka);
     setLamaKeluhanHari(tanyaLamaKeluhan && lamaAngka !== null && !Number.isNaN(lamaAngka) ? lamaAngka : null);
     router.push('/konsultasi/tanda-bahaya');
   }
 
-  if (belowBatas) {
+  if (showBelowBatas) {
     return (
       <section aria-live="polite" className="flex flex-col gap-6">
         <Card padding="lg" className="flex flex-col gap-4">
@@ -102,6 +106,7 @@ export default function DataDiriPage() {
                 setUmurInput('');
                 setUmur(null);
                 setErrors({});
+                setShowBelowBatas(false);
               }}
             >
               Ubah umur
