@@ -108,11 +108,10 @@ export default function KitchenSinkPage() {
             label="Jenis kelamin"
             value={jk}
             onChange={setJk}
-            columns={3}
+            columns={2}
             options={[
               { value: 'L', label: 'Laki-laki' },
               { value: 'P', label: 'Perempuan' },
-              { value: 'T', label: 'Tidak ingin menyebutkan' },
             ]}
           />
         </Section>

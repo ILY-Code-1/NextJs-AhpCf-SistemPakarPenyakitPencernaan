@@ -1,4 +1,4 @@
-import type { JenisKelamin, SkalaCfItem } from '@/schemas/shared';
+import type { JenisKelaminRead, SkalaCfItem } from '@/schemas/shared';
 
 const BULAN = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -26,11 +26,11 @@ export function formatDateShort(d: Date): string {
   return `${dd}/${mm}/${yyyy}`;
 }
 
-export function formatJenisKelamin(jk: JenisKelamin): string {
+export function formatJenisKelamin(jk: JenisKelaminRead): string {
   switch (jk) {
     case 'L': return 'Laki-laki';
     case 'P': return 'Perempuan';
-    case 'T': return 'Tidak ingin menyebutkan';
+    case 'T': return 'Tidak diketahui';
   }
 }
 

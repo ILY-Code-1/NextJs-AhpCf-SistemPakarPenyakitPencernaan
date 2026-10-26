@@ -22,7 +22,6 @@ import {
 const JK_OPTIONS: ReadonlyArray<{ value: JenisKelamin; label: string }> = [
   { value: 'L', label: 'Laki-laki' },
   { value: 'P', label: 'Perempuan' },
-  { value: 'T', label: 'Tidak ingin menyebutkan' },
 ];
 
 const MAX_LAMA_KELUHAN_HARI = 3650;
@@ -153,7 +152,7 @@ export default function DataDiriPage() {
           onChange={setJenisKelamin}
           options={JK_OPTIONS}
           error={errors.jenisKelamin}
-          columns={3}
+          columns={2}
         />
         {tanyaLamaKeluhan ? (
           <Input

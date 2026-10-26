@@ -40,7 +40,7 @@ function readFromStorage(): KonsultasiState | null {
     return {
       umur: typeof parsed.umur === 'number' ? parsed.umur : null,
       jenisKelamin:
-        parsed.jenisKelamin === 'L' || parsed.jenisKelamin === 'P' || parsed.jenisKelamin === 'T'
+        parsed.jenisKelamin === 'L' || parsed.jenisKelamin === 'P'
           ? parsed.jenisKelamin
           : null,
       lamaKeluhanHari:

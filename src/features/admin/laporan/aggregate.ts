@@ -1,9 +1,9 @@
-import type { KonsultasiStatus, JenisKelamin } from '@/schemas/shared';
+import type { KonsultasiStatus, JenisKelaminRead } from '@/schemas/shared';
 
 export interface AggregateInput {
   readonly waktu: Date;
   readonly umur: number;
-  readonly jenisKelamin: JenisKelamin;
+  readonly jenisKelamin: JenisKelaminRead;
   readonly status: KonsultasiStatus;
   readonly adaRedFlag: boolean;
   readonly hasil: ReadonlyArray<{ readonly penyakitId: string; readonly penyakitNama: string; readonly persen: number }>;
@@ -50,16 +50,17 @@ export function computeKpis(items: readonly AggregateInput[]): Kpis {
   return { total, denganTandaBahaya, belumCukup, rataRataTeratasPersen };
 }
 
-export function rasioJenisKelamin(items: readonly AggregateInput[]): ReadonlyArray<Rasio<JenisKelamin>> {
-  const labels: Record<JenisKelamin, string> = {
+export function rasioJenisKelamin(items: readonly AggregateInput[]): ReadonlyArray<Rasio<JenisKelaminRead>> {
+  const labels: Record<JenisKelaminRead, string> = {
     L: 'Laki-laki',
     P: 'Perempuan',
-    T: 'Tidak menyebutkan',
+    T: 'Tidak diketahui',
   };
-  const counts: Record<JenisKelamin, number> = { L: 0, P: 0, T: 0 };
+  const counts: Record<JenisKelaminRead, number> = { L: 0, P: 0, T: 0 };
   for (const item of items) counts[item.jenisKelamin] += 1;
   const total = items.length || 1;
-  return (['L', 'P', 'T'] as JenisKelamin[]).map((key) => ({
+  const keys: JenisKelaminRead[] = counts.T > 0 ? ['L', 'P', 'T'] : ['L', 'P'];
+  return keys.map((key) => ({
     key,
     label: labels[key],
     count: counts[key],

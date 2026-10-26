@@ -89,7 +89,6 @@ export default function AdminRiwayatPage() {
             <option value="">Semua</option>
             <option value="L">Laki-laki</option>
             <option value="P">Perempuan</option>
-            <option value="T">Tidak menyebutkan</option>
           </select>
         </div>
         <div className="flex flex-col gap-1">

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   cfModeSchema,
+  jenisKelaminReadSchema,
   jenisKelaminSchema,
   konsultasiStatusSchema,
   timestampLikeSchema,
@@ -27,7 +28,9 @@ export const konsultasiCreateSchema = z.object({
   diagnosisDokter: z.string().max(1000).nullable(),
 });
 
-export const konsultasiReadSchema = konsultasiCreateSchema;
+export const konsultasiReadSchema = konsultasiCreateSchema.extend({
+  jenisKelamin: jenisKelaminReadSchema,
+});
 export const konsultasiWithIdSchema = konsultasiReadSchema.extend({
   id: z.string().min(1).max(60),
 });

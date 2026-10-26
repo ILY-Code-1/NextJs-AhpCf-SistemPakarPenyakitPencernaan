@@ -43,19 +43,30 @@ describe('computeKpis', () => {
 });
 
 describe('rasioJenisKelamin', () => {
-  it('counts L, P, T and computes ratios', () => {
+  it('counts L and P and computes ratios', () => {
     const items = [
       sample({ jenisKelamin: 'L' }),
       sample({ jenisKelamin: 'P' }),
       sample({ jenisKelamin: 'P' }),
+      sample({ jenisKelamin: 'L' }),
+    ];
+    const r = rasioJenisKelamin(items);
+    const map = new Map(r.map((x) => [x.key, x]));
+    expect(map.get('L')?.count).toBe(2);
+    expect(map.get('P')?.count).toBe(2);
+    expect(map.has('T')).toBe(false);
+    expect(map.get('P')?.ratio).toBeCloseTo(0.5, 5);
+  });
+
+  it("menyertakan bucket 'Tidak diketahui' hanya saat ada data historis 'T'", () => {
+    const items = [
+      sample({ jenisKelamin: 'L' }),
       sample({ jenisKelamin: 'T' }),
     ];
     const r = rasioJenisKelamin(items);
     const map = new Map(r.map((x) => [x.key, x]));
-    expect(map.get('L')?.count).toBe(1);
-    expect(map.get('P')?.count).toBe(2);
     expect(map.get('T')?.count).toBe(1);
-    expect(map.get('P')?.ratio).toBeCloseTo(0.5, 5);
+    expect(map.get('T')?.label).toBe('Tidak diketahui');
   });
 });
 

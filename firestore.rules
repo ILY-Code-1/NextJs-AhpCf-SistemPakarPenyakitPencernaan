@@ -37,7 +37,7 @@ service cloud.firestore {
         ])
         && d.waktu == request.time
         && d.umur is int && d.umur >= 18 && d.umur <= 120
-        && d.jenisKelamin in ['L', 'P', 'T']
+        && d.jenisKelamin in ['L', 'P']
         && (d.lamaKeluhanHari == null || (d.lamaKeluhanHari is int && d.lamaKeluhanHari >= 0 && d.lamaKeluhanHari <= 3650))
         && d.kbVersion is int && d.kbVersion >= 1
         && d.cfMode in ['A', 'B']
