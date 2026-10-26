@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { Save } from 'lucide-react';
+import Swal from 'sweetalert2';
 import { Button } from '@/components/ui/Button';
 import { AmbangCard } from '@/features/admin/konfigurasi/components/AmbangCard';
 import { ModeCfCard } from '@/features/admin/konfigurasi/components/ModeCfCard';
@@ -12,24 +12,46 @@ import { useAdminConfig } from '@/features/admin/konfigurasi/hooks/useAdminConfi
 
 export default function AdminKonfigurasiPage() {
   const cfg = useAdminConfig();
-  const [notice, setNotice] = useState<string | null>(null);
 
   async function handleSave() {
     try {
       await cfg.save();
-      setNotice('Konfigurasi tersimpan.');
+      void Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Konfigurasi tersimpan.',
+        showConfirmButton: false,
+        timer: 1500,
+        timerProgressBar: true,
+      });
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : String(err));
+      await Swal.fire({
+        icon: 'error',
+        title: 'Gagal menyimpan konfigurasi',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
     }
   }
 
   async function handlePublish() {
-    setNotice(null);
     try {
       const snap = await cfg.publish();
-      setNotice(`Berhasil memublikasikan v${snap.version}.`);
+      await Swal.fire({
+        icon: 'success',
+        title: 'Konfigurasi dipublikasikan',
+        text: `Snapshot KB v${snap.version} berhasil dibuat dan dipakai oleh konsultasi baru.`,
+        confirmButtonText: 'Mengerti',
+        confirmButtonColor: '#15803D',
+      });
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : String(err));
+      await Swal.fire({
+        icon: 'error',
+        title: 'Gagal mempublikasikan konfigurasi',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
     }
   }
 
@@ -95,14 +117,6 @@ export default function AdminKonfigurasiPage() {
             lastPublish={cfg.lastPublish}
             onPublish={() => void handlePublish()}
           />
-          {notice ? (
-            <p
-              role="status"
-              className="rounded-control bg-primary-50 px-4 py-2 text-caption text-primary-700"
-            >
-              {notice}
-            </p>
-          ) : null}
           {cfg.error ? (
             <p
               role="alert"
