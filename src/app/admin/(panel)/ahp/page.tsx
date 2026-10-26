@@ -2,6 +2,7 @@
 
 import { Grid3x3 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import Swal from 'sweetalert2';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { getDb } from '@/lib/firebase/client';
@@ -73,9 +74,22 @@ export default function AdminAhpPage() {
   async function handleSavePublish() {
     try {
       await ahp.savePublish();
-      setNotice('Bobot tersimpan dan dipublikasikan. Status penyakit: konsisten.');
+      setNotice(null);
+      await Swal.fire({
+        icon: 'success',
+        title: 'Bobot dipublikasikan',
+        text: 'Bobot tersimpan dan dipublikasikan. Status penyakit: konsisten.',
+        confirmButtonText: 'Mengerti',
+        confirmButtonColor: '#15803D',
+      });
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : String(err));
+      setNotice(null);
+      await Swal.fire({
+        icon: 'error',
+        title: 'Gagal mempublikasikan bobot',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
     }
   }
 
