@@ -2,6 +2,7 @@
 
 import { Pencil, Plus, Power, PowerOff } from 'lucide-react';
 import { useState } from 'react';
+import Swal from 'sweetalert2';
 import { Button } from '@/components/ui/Button';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
 import { Toggle } from '@/components/ui/Toggle';
@@ -28,13 +29,67 @@ export default function AdminTandaBahayaPage() {
   }
 
   async function handleSubmit(fields: RedFlagFormFields) {
-    if (drawerTarget) await admin.update(drawerTarget.id, fields);
-    else await admin.create(fields);
+    const isEdit = drawerTarget !== null;
+    try {
+      if (isEdit) await admin.update(drawerTarget!.id, fields);
+      else await admin.create(fields);
+      void Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: isEdit ? 'Perubahan tersimpan.' : 'Tanda bahaya ditambahkan.',
+        showConfirmButton: false,
+        timer: 1500,
+        timerProgressBar: true,
+      });
+    } catch (err) {
+      await Swal.fire({
+        icon: 'error',
+        title: isEdit ? 'Gagal menyimpan perubahan' : 'Gagal menambahkan tanda bahaya',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
+      throw err;
+    }
   }
 
-  async function removeItem(item: RedFlagWithId) {
-    if (!window.confirm(`Yakin menonaktifkan "${item.nama}"?`)) return;
-    await admin.setAktif(item.id, false);
+  async function toggleAktif(item: RedFlagWithId) {
+    const next = !item.aktif;
+    const action = next ? 'Aktifkan' : 'Nonaktifkan';
+    const result = await Swal.fire({
+      title: `${action} ${item.nama}?`,
+      text: next
+        ? 'Tanda bahaya akan kembali ditanyakan ke pengguna sebelum form gejala.'
+        : 'Tanda bahaya tidak akan ditanyakan ke pengguna sampai diaktifkan kembali.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: action,
+      cancelButtonText: 'Batal',
+      confirmButtonColor: next ? '#15803D' : '#B91C1C',
+      cancelButtonColor: '#475569',
+      reverseButtons: true,
+      focusCancel: true,
+    });
+    if (!result.isConfirmed) return;
+    try {
+      await admin.setAktif(item.id, next);
+      await Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: next ? 'Tanda bahaya diaktifkan.' : 'Tanda bahaya dinonaktifkan.',
+        showConfirmButton: false,
+        timer: 1500,
+        timerProgressBar: true,
+      });
+    } catch (err) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Gagal menyimpan perubahan',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
+    }
   }
 
   return (
@@ -109,7 +164,7 @@ export default function AdminTandaBahayaPage() {
                     <button
                       type="button"
                       aria-label={item.aktif ? 'Nonaktifkan' : 'Aktifkan'}
-                      onClick={() => void removeItem(item)}
+                      onClick={() => void toggleAktif(item)}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-control text-danger hover:bg-danger-bg/50"
                     >
                       {item.aktif ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}

@@ -60,8 +60,8 @@ export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawer
         aktif: state.aktif,
       });
       onClose();
-    } catch (err) {
-      setErrors({ nama: err instanceof Error ? err.message : String(err) });
+    } catch {
+      // Notifikasi error ditangani di page; biarkan drawer tetap terbuka.
     } finally {
       setSubmitting(false);
     }
