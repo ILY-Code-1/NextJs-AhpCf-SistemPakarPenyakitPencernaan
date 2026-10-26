@@ -2,6 +2,7 @@
 
 import { Lock, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import Swal from 'sweetalert2';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Table, TBody, Td, Th, THead, Tr } from '@/components/ui/Table';
@@ -16,7 +17,6 @@ export default function AdminRelasiPage() {
   const [penyakitId, setPenyakitId] = useState<string>('');
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const penyakit = useMemo(
     () => admin.penyakitList.find((p) => p.id === penyakitId) ?? null,
@@ -47,19 +47,37 @@ export default function AdminRelasiPage() {
   async function handleSave() {
     if (!penyakit || saving) return;
     setSaving(true);
-    setNotice(null);
     try {
       const ids = Object.entries(selected)
         .filter(([, v]) => v)
         .map(([id]) => id);
       const { changed } = await admin.savePenyakitRelasi(penyakit.id, ids);
-      setNotice(
-        changed
-          ? 'Relasi tersimpan. Matriks AHP ditandai kedaluwarsa — buka halaman Matriks AHP untuk mengisi ulang.'
-          : 'Tidak ada perubahan.',
-      );
+      if (changed) {
+        await Swal.fire({
+          icon: 'success',
+          title: 'Relasi tersimpan',
+          text: 'Matriks AHP ditandai kedaluwarsa — buka halaman Matriks AHP untuk mengisi ulang.',
+          confirmButtonText: 'Mengerti',
+          confirmButtonColor: '#15803D',
+        });
+      } else {
+        await Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'info',
+          title: 'Tidak ada perubahan.',
+          showConfirmButton: false,
+          timer: 1500,
+          timerProgressBar: true,
+        });
+      }
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : String(err));
+      await Swal.fire({
+        icon: 'error',
+        title: 'Gagal menyimpan relasi',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
     } finally {
       setSaving(false);
     }
@@ -188,11 +206,6 @@ export default function AdminRelasiPage() {
               {saving ? 'Menyimpan…' : 'Simpan relasi'}
             </Button>
           </div>
-          {notice ? (
-            <p className="text-caption text-primary-700" role="status">
-              {notice}
-            </p>
-          ) : null}
         </>
       )}
     </div>
