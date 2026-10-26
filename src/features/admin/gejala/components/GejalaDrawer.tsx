@@ -61,8 +61,8 @@ export function GejalaDrawer({ open, onClose, target, onSubmit }: GejalaDrawerPr
         kelompok: state.kelompok?.trim() ? state.kelompok.trim() : null,
       });
       onClose();
-    } catch (err) {
-      setErrors({ nama: err instanceof Error ? err.message : String(err) });
+    } catch {
+      // Notifikasi error ditangani di page; biarkan drawer tetap terbuka.
     } finally {
       setSubmitting(false);
     }

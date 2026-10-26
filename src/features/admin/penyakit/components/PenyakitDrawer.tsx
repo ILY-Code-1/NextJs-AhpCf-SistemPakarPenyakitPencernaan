@@ -62,8 +62,8 @@ export function PenyakitDrawer({ open, onClose, target, onSubmit }: PenyakitDraw
         catatanHasil: state.catatanHasil?.trim() ? state.catatanHasil.trim() : null,
       });
       onClose();
-    } catch (err) {
-      setErrors({ nama: err instanceof Error ? err.message : String(err) });
+    } catch {
+      // Notifikasi error ditangani di page; biarkan drawer tetap terbuka.
     } finally {
       setSubmitting(false);
     }

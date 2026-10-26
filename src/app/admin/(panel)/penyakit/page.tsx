@@ -29,8 +29,28 @@ export default function AdminPenyakitPage() {
   }
 
   async function handleSubmit(fields: PenyakitFormFields) {
-    if (drawerTarget) await admin.update(drawerTarget.id, fields);
-    else await admin.create(fields);
+    const isEdit = drawerTarget !== null;
+    try {
+      if (isEdit) await admin.update(drawerTarget!.id, fields);
+      else await admin.create(fields);
+      void Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: isEdit ? 'Perubahan tersimpan.' : 'Penyakit ditambahkan.',
+        showConfirmButton: false,
+        timer: 1500,
+        timerProgressBar: true,
+      });
+    } catch (err) {
+      await Swal.fire({
+        icon: 'error',
+        title: isEdit ? 'Gagal menyimpan perubahan' : 'Gagal menambahkan penyakit',
+        text: err instanceof Error ? err.message : String(err),
+        confirmButtonColor: '#B91C1C',
+      });
+      throw err;
+    }
   }
 
   async function toggleAktif(item: PenyakitWithId) {
