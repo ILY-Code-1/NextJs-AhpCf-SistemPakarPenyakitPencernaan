@@ -14,6 +14,19 @@ export default function AdminKonfigurasiPage() {
   const cfg = useAdminConfig();
 
   async function handleSave() {
+    const confirm = await Swal.fire({
+      title: 'Simpan konfigurasi?',
+      text: 'Perubahan akan menggantikan konfigurasi aktif yang dipakai saat ini.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Simpan',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#15803D',
+      cancelButtonColor: '#475569',
+      reverseButtons: true,
+      focusCancel: true,
+    });
+    if (!confirm.isConfirmed) return;
     try {
       await cfg.save();
       void Swal.fire({
@@ -36,6 +49,19 @@ export default function AdminKonfigurasiPage() {
   }
 
   async function handlePublish() {
+    const confirm = await Swal.fire({
+      title: 'Publikasikan konfigurasi?',
+      text: 'Snapshot KB baru akan dibuat dan langsung dipakai oleh seluruh konsultasi berikutnya. Aksi ini tidak dapat dibatalkan.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Publikasikan',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#B91C1C',
+      cancelButtonColor: '#475569',
+      reverseButtons: true,
+      focusCancel: true,
+    });
+    if (!confirm.isConfirmed) return;
     try {
       const snap = await cfg.publish();
       await Swal.fire({
