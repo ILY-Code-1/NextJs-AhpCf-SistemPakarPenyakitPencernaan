@@ -90,7 +90,10 @@ export function GejalaDrawer({ open, onClose, target, onSubmit }: GejalaDrawerPr
           label="Kode"
           placeholder="G1"
           value={state.kode}
-          onChange={(e) => setState((s) => ({ ...s, kode: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, kode: value }));
+          }}
           error={errors.kode}
         />
         <Input
@@ -98,7 +101,10 @@ export function GejalaDrawer({ open, onClose, target, onSubmit }: GejalaDrawerPr
           label="Nama gejala"
           placeholder="Mual"
           value={state.nama}
-          onChange={(e) => setState((s) => ({ ...s, nama: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, nama: value }));
+          }}
           error={errors.nama}
         />
         <Textarea
@@ -108,7 +114,10 @@ export function GejalaDrawer({ open, onClose, target, onSubmit }: GejalaDrawerPr
           helper={"Gunakan bahasa sehari-hari, diawali kata 'Apakah'."}
           placeholder="Apakah Anda merasa mual?"
           value={state.pertanyaanAwam}
-          onChange={(e) => setState((s) => ({ ...s, pertanyaanAwam: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, pertanyaanAwam: value }));
+          }}
           error={errors.pertanyaanAwam}
         />
         <Input
@@ -116,7 +125,10 @@ export function GejalaDrawer({ open, onClose, target, onSubmit }: GejalaDrawerPr
           label="Kelompok (opsional)"
           placeholder="Lambung · Usus · Umum"
           value={state.kelompok ?? ''}
-          onChange={(e) => setState((s) => ({ ...s, kelompok: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, kelompok: value }));
+          }}
         />
       </div>
     </Drawer>

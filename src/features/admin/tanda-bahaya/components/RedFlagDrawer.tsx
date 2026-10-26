@@ -89,7 +89,10 @@ export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawer
           label="Nama internal"
           placeholder="BAB berwarna hitam"
           value={state.nama}
-          onChange={(e) => setState((s) => ({ ...s, nama: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, nama: value }));
+          }}
           helper="Dipakai di dashboard admin, tidak tampil ke pengguna."
           error={errors.nama}
         />
@@ -99,7 +102,10 @@ export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawer
           rows={3}
           placeholder="Buang air besar berwarna hitam pekat atau disertai darah"
           value={state.pertanyaanAwam}
-          onChange={(e) => setState((s) => ({ ...s, pertanyaanAwam: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, pertanyaanAwam: value }));
+          }}
           error={errors.pertanyaanAwam}
         />
         <Input
@@ -107,7 +113,10 @@ export function RedFlagDrawer({ open, onClose, target, onSubmit }: RedFlagDrawer
           label="Kelompok (opsional)"
           placeholder="Nyeri dada · Perdarahan"
           value={state.kelompok ?? ''}
-          onChange={(e) => setState((s) => ({ ...s, kelompok: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, kelompok: value }));
+          }}
           helper="Kosongkan untuk kelompok umum. Pertanyaan dengan kelompok sama akan ditampilkan berkelompok ke pengguna."
         />
         <div className="flex items-center justify-between gap-3 rounded-control border border-border p-3">

@@ -91,7 +91,10 @@ export function PenyakitDrawer({ open, onClose, target, onSubmit }: PenyakitDraw
           label="Nama penyakit"
           placeholder="Contoh: Dispepsia"
           value={state.nama}
-          onChange={(e) => setState((s) => ({ ...s, nama: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, nama: value }));
+          }}
           error={errors.nama}
         />
         <Textarea
@@ -100,7 +103,10 @@ export function PenyakitDrawer({ open, onClose, target, onSubmit }: PenyakitDraw
           rows={4}
           placeholder="Gambaran singkat yang ditampilkan ke pengguna di halaman hasil."
           value={state.deskripsi}
-          onChange={(e) => setState((s) => ({ ...s, deskripsi: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, deskripsi: value }));
+          }}
           error={errors.deskripsi}
         />
         <Textarea
@@ -110,7 +116,10 @@ export function PenyakitDrawer({ open, onClose, target, onSubmit }: PenyakitDraw
           helper="Satu saran per baris."
           placeholder={'Makan dalam porsi kecil tetapi lebih sering.\nKurangi makanan pedas dan berlemak.'}
           value={state.saran}
-          onChange={(e) => setState((s) => ({ ...s, saran: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, saran: value }));
+          }}
           error={errors.saran}
         />
         <Textarea
@@ -119,7 +128,10 @@ export function PenyakitDrawer({ open, onClose, target, onSubmit }: PenyakitDraw
           rows={2}
           placeholder="Catatan tambahan yang akan dilampirkan di halaman hasil."
           value={state.catatanHasil ?? ''}
-          onChange={(e) => setState((s) => ({ ...s, catatanHasil: e.currentTarget.value }))}
+          onChange={(e) => {
+            const value = e.currentTarget.value;
+            setState((s) => ({ ...s, catatanHasil: value }));
+          }}
         />
       </div>
     </Drawer>
