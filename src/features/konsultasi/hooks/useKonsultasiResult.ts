@@ -53,7 +53,6 @@ export function useKonsultasiResult(): UseKonsultasiResult {
     return evaluate({
       penyakit,
       jawabanGejala: state.jawabanGejala,
-      mode: kb.kb.config.cfPakarMode,
       ambangMinimum: kb.kb.config.ambangMinimum,
       ambangSelisih: kb.kb.config.ambangSelisih,
       topN: kb.kb.config.topN,
@@ -86,7 +85,6 @@ export function useKonsultasiResult(): UseKonsultasiResult {
           jenisKelamin: state.jenisKelamin!,
           lamaKeluhanHari: state.lamaKeluhanHari,
           kbVersion: kb.kb!.version,
-          cfMode: kb.kb!.config.cfPakarMode,
           jawabanGejala: Object.fromEntries(
             Object.entries(state.jawabanGejala).filter(([, v]) => v > 0),
           ),

@@ -47,7 +47,6 @@ export const DEFAULT_SKALA_CF: readonly { readonly label: string; readonly nilai
   { label: 'Selalu', nilai: 1 },
 ] as const;
 
-export const DEFAULT_CF_MODE = 'B' as const;
 export const DEFAULT_BATAS_UMUR = 18;
 export const DEFAULT_UMUR_MAKS = 120;
 export const DEFAULT_UMUR_WASPADA = 50;

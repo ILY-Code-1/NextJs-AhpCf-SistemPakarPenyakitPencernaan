@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-export const cfModeSchema = z.enum(['A', 'B']);
 export const ahpStatusSchema = z.enum([
   'belum_diisi',
   'konsisten',
@@ -18,7 +17,6 @@ export const skalaCfItemSchema = z.object({
 
 export const timestampLikeSchema = z.unknown();
 
-export type CfMode = z.infer<typeof cfModeSchema>;
 export type AhpStatus = z.infer<typeof ahpStatusSchema>;
 export type JenisKelamin = z.infer<typeof jenisKelaminSchema>;
 export type JenisKelaminRead = z.infer<typeof jenisKelaminReadSchema>;

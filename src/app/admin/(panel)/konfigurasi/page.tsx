@@ -4,7 +4,6 @@ import { Save } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { Button } from '@/components/ui/Button';
 import { AmbangCard } from '@/features/admin/konfigurasi/components/AmbangCard';
-import { ModeCfCard } from '@/features/admin/konfigurasi/components/ModeCfCard';
 import { PublikasiCard } from '@/features/admin/konfigurasi/components/PublikasiCard';
 import { SkalaCfCard } from '@/features/admin/konfigurasi/components/SkalaCfCard';
 import { TeksCard } from '@/features/admin/konfigurasi/components/TeksCard';
@@ -87,7 +86,7 @@ export default function AdminKonfigurasiPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-title text-primary-900">Konfigurasi</h1>
           <p className="text-caption text-text-muted">
-            Mode CF, batas umur, ambang keyakinan, skala, dan teks sistem.
+            Batas umur, ambang keyakinan, skala CF, dan teks sistem.
           </p>
         </div>
         <Button onClick={() => void handleSave()} disabled={cfg.saving} leftIcon={<Save className="h-4 w-4" />}>
@@ -99,10 +98,6 @@ export default function AdminKonfigurasiPage() {
         <p className="text-caption text-text-muted">Memuat konfigurasi…</p>
       ) : (
         <div className="flex flex-col gap-5">
-          <ModeCfCard
-            value={cfg.form.cfPakarMode}
-            onChange={(v) => cfg.update('cfPakarMode', v)}
-          />
           <AmbangCard
             batasUmur={cfg.form.batasUmur}
             umurWaspada={cfg.form.umurWaspada}

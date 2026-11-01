@@ -1,5 +1,3 @@
-import type { CfMode } from '../cf/derive-cf-pakar';
-
 export type AhpStatus = 'belum_diisi' | 'konsisten' | 'tidak_konsisten' | 'kedaluwarsa';
 
 export interface SnapshotPenyakitGejala {
@@ -44,7 +42,6 @@ export interface SnapshotSkalaCf {
 }
 
 export interface SnapshotConfig {
-  readonly cfPakarMode: CfMode;
   readonly batasUmur: number;
   readonly umurWaspada: number;
   readonly ambangMinimum: number;

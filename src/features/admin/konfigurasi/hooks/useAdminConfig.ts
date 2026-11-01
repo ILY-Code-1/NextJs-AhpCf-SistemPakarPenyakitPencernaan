@@ -7,7 +7,6 @@ import {
   DEFAULT_AMBANG_SELISIH,
   DEFAULT_BATAS_LAMA_KELUHAN_HARI,
   DEFAULT_BATAS_UMUR,
-  DEFAULT_CF_MODE,
   DEFAULT_SKALA_CF,
   DEFAULT_TANYA_LAMA_KELUHAN,
   DEFAULT_TEKS_DISCLAIMER,
@@ -26,10 +25,9 @@ import { setCurrentKb } from '@/repositories/kb.repo';
 import { listPenyakit } from '@/repositories/penyakit.repo';
 import { listRedFlag } from '@/repositories/red-flag.repo';
 import type { ConfigApp } from '@/schemas/config';
-import type { CfMode, SkalaCfItem } from '@/schemas/shared';
+import type { SkalaCfItem } from '@/schemas/shared';
 
 export interface ConfigFormState {
-  readonly cfPakarMode: CfMode;
   readonly batasUmur: number;
   readonly umurWaspada: number;
   readonly ambangMinimum: number;
@@ -45,7 +43,6 @@ export interface ConfigFormState {
 }
 
 const DEFAULT_FORM: ConfigFormState = {
-  cfPakarMode: DEFAULT_CF_MODE,
   batasUmur: DEFAULT_BATAS_UMUR,
   umurWaspada: DEFAULT_UMUR_WASPADA,
   ambangMinimum: DEFAULT_AMBANG_MINIMUM,
@@ -90,7 +87,6 @@ export function useAdminConfig(): UseAdminConfigResult {
         const current = await getAppConfig(getDb());
         if (current) {
           setForm({
-            cfPakarMode: current.cfPakarMode,
             batasUmur: current.batasUmur,
             umurWaspada: current.umurWaspada,
             ambangMinimum: current.ambangMinimum,
@@ -187,7 +183,6 @@ export function useAdminConfig(): UseAdminConfigResult {
           aktif: r.aktif,
         })),
         config: {
-          cfPakarMode: form.cfPakarMode,
           batasUmur: form.batasUmur,
           umurWaspada: form.umurWaspada,
           ambangMinimum: form.ambangMinimum,

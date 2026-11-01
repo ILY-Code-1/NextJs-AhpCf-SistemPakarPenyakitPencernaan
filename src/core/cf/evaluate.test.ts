@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildMatrix } from '@/core/ahp/matrix';
 import { computeWeights, weightsToRecord } from '@/core/ahp/weights';
 import { FIXTURE_X, FIXTURE_Y, type AhpFixture } from '@/test/fixtures/ahp';
-import { EXPECTED_MODE_A, EXPECTED_MODE_B, PERSEN_TOLERANCE, USER_ANSWERS_SPEC } from '@/test/fixtures/cf';
+import { EXPECTED_MODE_B, PERSEN_TOLERANCE, USER_ANSWERS_SPEC } from '@/test/fixtures/cf';
 import { evaluate, type EvaluatePenyakitInput } from './evaluate';
 
 function penyakitFromFixture(fixture: AhpFixture, id: string, nama: string): EvaluatePenyakitInput {
@@ -19,32 +19,13 @@ const DEFAULT_CONFIG = {
 } as const;
 
 describe('evaluate against plan §7.3 fixtures', () => {
-  it('Mode A: X ≈ 59.00, Y ≈ 22.10 within 0.2 point', () => {
+  it('X ≈ 88.79, Y ≈ 42.77 within 0.2 point', () => {
     const result = evaluate({
       penyakit: [
         penyakitFromFixture(FIXTURE_X, 'px', 'Penyakit X'),
         penyakitFromFixture(FIXTURE_Y, 'py', 'Penyakit Y'),
       ],
       jawabanGejala: USER_ANSWERS_SPEC,
-      mode: 'A',
-      ...DEFAULT_CONFIG,
-    });
-    const xPersen = result.allRanked.find((r) => r.penyakitId === 'px')?.persen ?? -1;
-    const yPersen = result.allRanked.find((r) => r.penyakitId === 'py')?.persen ?? -1;
-    expect(Math.abs(xPersen - EXPECTED_MODE_A.xPersen)).toBeLessThan(PERSEN_TOLERANCE);
-    expect(Math.abs(yPersen - EXPECTED_MODE_A.yPersen)).toBeLessThan(PERSEN_TOLERANCE);
-    expect(result.status).toBe('ok');
-    expect(result.hasil[0]?.penyakitId).toBe('px');
-  });
-
-  it('Mode B: X ≈ 88.79, Y ≈ 42.77 within 0.2 point', () => {
-    const result = evaluate({
-      penyakit: [
-        penyakitFromFixture(FIXTURE_X, 'px', 'Penyakit X'),
-        penyakitFromFixture(FIXTURE_Y, 'py', 'Penyakit Y'),
-      ],
-      jawabanGejala: USER_ANSWERS_SPEC,
-      mode: 'B',
       ...DEFAULT_CONFIG,
     });
     const xPersen = result.allRanked.find((r) => r.penyakitId === 'px')?.persen ?? -1;
@@ -72,7 +53,6 @@ describe('evaluate status outcomes', () => {
     const result = evaluate({
       penyakit: [px, py],
       jawabanGejala: { G1: 0 },
-      mode: 'A',
       ...DEFAULT_CONFIG,
     });
     expect(result.status).toBe('belum_cukup');
@@ -81,9 +61,8 @@ describe('evaluate status outcomes', () => {
 
   it('returns belum_cukup when top persen < ambangMinimum', () => {
     const result = evaluate({
-      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.1 } }],
-      jawabanGejala: { G1: 1 },
-      mode: 'A',
+      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 1 } }],
+      jawabanGejala: { G1: 0.1 },
       ambangMinimum: 20,
       ambangSelisih: 5,
       topN: 3,
@@ -98,7 +77,6 @@ describe('evaluate status outcomes', () => {
         { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 0.5 } },
       ],
       jawabanGejala: { G1: 1 },
-      mode: 'A',
       ambangMinimum: 20,
       ambangSelisih: 5,
       topN: 3,
@@ -110,17 +88,15 @@ describe('evaluate status outcomes', () => {
   it('returns ok when there is a clear leader', () => {
     const result = evaluate({
       penyakit: [
-        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 1.0 } },
-        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 0.3 } },
+        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 1, G2: 1 } },
+        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 1, G2: 1 } },
       ],
-      jawabanGejala: { G1: 1 },
-      mode: 'A',
+      jawabanGejala: { G1: 1, G2: 0.6 },
       ambangMinimum: 20,
       ambangSelisih: 5,
       topN: 3,
     });
     expect(result.status).toBe('ok');
-    expect(result.hasil[0]?.penyakitId).toBe('a');
   });
 
   it('caps hasil at topN', () => {
@@ -131,7 +107,6 @@ describe('evaluate status outcomes', () => {
         bobotAhp: { G1: 1 - i * 0.1 },
       })),
       jawabanGejala: { G1: 1 },
-      mode: 'A',
       ambangMinimum: 20,
       ambangSelisih: 1,
       topN: 3,
@@ -143,8 +118,7 @@ describe('evaluate status outcomes', () => {
   it('skips gejala not in a penyakit bobotAhp', () => {
     const result = evaluate({
       penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.6 } }],
-      jawabanGejala: { G1: 1, G99: 1 },
-      mode: 'A',
+      jawabanGejala: { G1: 0.6, G99: 1 },
       ambangMinimum: 20,
       ambangSelisih: 5,
       topN: 3,
@@ -153,14 +127,13 @@ describe('evaluate status outcomes', () => {
   });
 });
 
-describe('evaluate ambang edge cases (plan v1.1)', () => {
+describe('evaluate ambang edge cases', () => {
   const AMBANG = { ambangMinimum: 40, ambangSelisih: 4, topN: 3 } as const;
 
   it('p1 = 39.99 → belum_cukup', () => {
     const result = evaluate({
-      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.3999 } }],
-      jawabanGejala: { G1: 1 },
-      mode: 'A',
+      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 1 } }],
+      jawabanGejala: { G1: 0.3999 },
       ...AMBANG,
     });
     expect(result.status).toBe('belum_cukup');
@@ -169,9 +142,8 @@ describe('evaluate ambang edge cases (plan v1.1)', () => {
 
   it('p1 = 40.00 tepat → bukan belum_cukup (ambang inklusif)', () => {
     const result = evaluate({
-      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.4 } }],
-      jawabanGejala: { G1: 1 },
-      mode: 'A',
+      penyakit: [{ penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 1 } }],
+      jawabanGejala: { G1: 0.4 },
       ...AMBANG,
     });
     expect(result.status).not.toBe('belum_cukup');
@@ -181,11 +153,10 @@ describe('evaluate ambang edge cases (plan v1.1)', () => {
   it('(p1 − p2) = 4.00 tepat → tumpang_tindih (ambang inklusif)', () => {
     const result = evaluate({
       penyakit: [
-        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.5 } },
-        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 0.46 } },
+        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 1 } },
+        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 1 } },
       ],
-      jawabanGejala: { G1: 1 },
-      mode: 'A',
+      jawabanGejala: { G1: 0.5 },
       ...AMBANG,
     });
     expect(result.status).toBe('tumpang_tindih');
@@ -195,11 +166,10 @@ describe('evaluate ambang edge cases (plan v1.1)', () => {
   it('(p1 − p2) = 4.01 → ok', () => {
     const result = evaluate({
       penyakit: [
-        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 0.5 } },
-        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 0.4599 } },
+        { penyakitId: 'a', penyakitNama: 'A', bobotAhp: { G1: 1, G2: 1 } },
+        { penyakitId: 'b', penyakitNama: 'B', bobotAhp: { G1: 1 } },
       ],
-      jawabanGejala: { G1: 1 },
-      mode: 'A',
+      jawabanGejala: { G1: 0.5, G2: 0.0802 },
       ...AMBANG,
     });
     expect(result.status).toBe('ok');

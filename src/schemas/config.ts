@@ -1,8 +1,7 @@
 import { z } from 'zod';
-import { cfModeSchema, skalaCfItemSchema, timestampLikeSchema } from './shared';
+import { skalaCfItemSchema, timestampLikeSchema } from './shared';
 
 export const configAppSchema = z.object({
-  cfPakarMode: cfModeSchema,
   batasUmur: z.number().int().min(0).max(120),
   umurWaspada: z.number().int().min(0).max(120),
   ambangMinimum: z.number().min(0).max(100),

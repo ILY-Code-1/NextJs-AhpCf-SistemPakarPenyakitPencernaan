@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cfModeSchema, skalaCfItemSchema, timestampLikeSchema } from './shared';
+import { skalaCfItemSchema, timestampLikeSchema } from './shared';
 
 const publishedPenyakitGejalaSchema = z.object({
   gejalaId: z.string().min(1).max(60),
@@ -34,7 +34,6 @@ export const publishedRedFlagSchema = z.object({
 });
 
 export const kbConfigSchema = z.object({
-  cfPakarMode: cfModeSchema,
   batasUmur: z.number().int().min(0).max(120),
   umurWaspada: z.number().int().min(0).max(120),
   ambangMinimum: z.number().min(0).max(100),

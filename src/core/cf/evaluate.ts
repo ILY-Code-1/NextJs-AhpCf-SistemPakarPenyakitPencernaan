@@ -1,5 +1,5 @@
 import { combineCf } from './combine';
-import { deriveCfPakar, type CfMode } from './derive-cf-pakar';
+import { deriveCfPakar } from './derive-cf-pakar';
 import { rankByPersen, type PenyakitCf } from './rank';
 
 export type EvaluateStatus = 'ok' | 'belum_cukup' | 'tumpang_tindih';
@@ -13,7 +13,6 @@ export interface EvaluatePenyakitInput {
 export interface EvaluateInput {
   readonly penyakit: readonly EvaluatePenyakitInput[];
   readonly jawabanGejala: Readonly<Record<string, number>>;
-  readonly mode: CfMode;
   readonly ambangMinimum: number;
   readonly ambangSelisih: number;
   readonly topN: number;
@@ -26,10 +25,10 @@ export interface EvaluateResult {
 }
 
 export function evaluate(input: EvaluateInput): EvaluateResult {
-  const { penyakit, jawabanGejala, mode, ambangMinimum, ambangSelisih, topN } = input;
+  const { penyakit, jawabanGejala, ambangMinimum, ambangSelisih, topN } = input;
 
   const list: PenyakitCf[] = penyakit.map((p) => {
-    const cfPakar = Object.keys(p.bobotAhp).length > 0 ? deriveCfPakar(p.bobotAhp, mode) : {};
+    const cfPakar = Object.keys(p.bobotAhp).length > 0 ? deriveCfPakar(p.bobotAhp) : {};
     const ks: number[] = [];
     for (const [gejalaId, cfUser] of Object.entries(jawabanGejala)) {
       if (!(cfUser > 0)) continue;

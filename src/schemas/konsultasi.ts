@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  cfModeSchema,
   jenisKelaminReadSchema,
   jenisKelaminSchema,
   konsultasiStatusSchema,
@@ -19,7 +18,6 @@ export const konsultasiCreateSchema = z.object({
   jenisKelamin: jenisKelaminSchema,
   lamaKeluhanHari: z.number().int().min(0).max(3650).nullable(),
   kbVersion: z.number().int().min(1),
-  cfMode: cfModeSchema,
   jawabanGejala: z.record(z.string().min(1).max(60), z.number().min(0).max(1)),
   redFlagYa: z.array(z.string().min(1).max(60)).max(30),
   adaRedFlag: z.boolean(),

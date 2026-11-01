@@ -31,9 +31,7 @@ export function RiwayatDetailDrawer({ open, onClose, target, gejalaNameLookup }:
           <p className="text-caption text-text-muted">
             {formatDateTime(waktu)} · ID {target.id}
           </p>
-          <p className="text-caption">
-            KB versi {target.kbVersion} · Mode {target.cfMode}
-          </p>
+          <p className="text-caption">KB versi {target.kbVersion}</p>
         </div>
         <dl className="grid grid-cols-2 gap-3 text-base">
           <div>

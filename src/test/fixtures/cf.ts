@@ -8,11 +8,6 @@ export const USER_ANSWERS_SPEC: Readonly<Record<string, number>> = {
   G7: 0,
 };
 
-export const EXPECTED_MODE_A = {
-  xPersen: 59.0,
-  yPersen: 22.1,
-} as const;
-
 export const EXPECTED_MODE_B = {
   xPersen: 88.79,
   yPersen: 42.77,

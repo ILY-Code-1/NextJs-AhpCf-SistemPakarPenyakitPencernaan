@@ -8,7 +8,6 @@ import {
 } from './build-snapshot';
 
 const BASE_CONFIG: SnapshotConfig = {
-  cfPakarMode: 'B',
   batasUmur: 18,
   umurWaspada: 50,
   ambangMinimum: 40,
